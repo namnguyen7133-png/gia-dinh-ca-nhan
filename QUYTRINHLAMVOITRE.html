@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Góc Sáng Tạo Gia Đình</title>
+  <style>
+    body{
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg,#ffecd2,#fcb69f);
+      margin:0; padding:0;
+    }
+    header{
+      background:#ff7a18;
+      color:#fff;
+      padding:20px;
+      text-align:center;
+    }
+    .container{
+      max-width:1000px;
+      margin:20px auto;
+      padding:20px;
+    }
+    .card{
+      background:#fff;
+      border-radius:20px;
+      padding:20px;
+      margin-bottom:20px;
+      box-shadow:0 10px 25px rgba(0,0,0,0.1);
+    }
+    h2{margin-top:0;}
+    .kids{
+      display:grid;
+      grid-template-columns: repeat(auto-fit,minmax(250px,1fr));
+      gap:20px;
+    }
+    button{
+      background:#ff7a18;
+      border:none;
+      color:#fff;
+      padding:12px 18px;
+      border-radius:12px;
+      font-size:16px;
+      cursor:pointer;
+    }
+    button:hover{background:#ff9a3c;}
+    textarea,input{
+      width:100%;
+      padding:10px;
+      border-radius:10px;
+      border:1px solid #ddd;
+      font-size:14px;
+    }
+    footer{
+      text-align:center;
+      padding:15px;
+      color:#555;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🌟 Góc Sáng Tạo Gia Đình 🌟</h1>
+  <p>Trẻ chọn – Kể chuyện | Bố mẹ xử lý kỹ thuật</p>
+</header>
+
+<div class="container">
+
+  <div class="card">
+    <h2>👶 Bé 6 tuổi</h2>
+    <p>Con thích món đồ nào hôm nay?</p>
+    <input placeholder="Ví dụ: Đèn pin, đồ chơi..." />
+    <textarea rows="3" placeholder="Con dùng khi nào?"></textarea>
+  </div>
+
+  <div class="card">
+    <h2>🧒 Bé 10 tuổi</h2>
+    <p>Viết một câu chuyện ngắn về món đồ</p>
+    <textarea rows="5" placeholder="Ngày xưa, có một món đồ..."></textarea>
+  </div>
+
+  <div class="card">
+    <h2>👦 Bé 12 tuổi</h2>
+    <p>Phân loại sản phẩm</p>
+    <select>
+      <option>Đồ chơi</option>
+      <option>Học tập</option>
+      <option>Gia dụng</option>
+    </select>
+  </div>
+
+  <div class="card">
+    <h2>👨‍👩‍👧‍👦 Khu vực Bố Mẹ</h2>
+    <p>Bước này chỉ dành cho bố mẹ</p>
+    <button onclick="parentZone()">🔐 Mở khu bố mẹ</button>
+  </div>
+
+</div>
+
+<footer>
+  🌱 Đây là trang học tập & sáng tạo gia đình – không bán hàng trực tiếp
+</footer>
+
+<script>
+function parentZone(){
+  const pin = prompt("Nhập mã PIN của bố mẹ:");
+  if(pin === "1234"){
+    alert("Đã mở khu bố mẹ. Shopee sẽ mở ở tab mới.");
+    window.open("https://shopee.vn","_blank");
+  }else{
+    alert("Sai mã PIN. Trẻ không được vào bước này.");
+  }
+}
+</script>
+
+</body>
+</html>

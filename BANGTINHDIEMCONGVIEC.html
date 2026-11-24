@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BẢNG TÍNH ĐIỂM GIA ĐÌNH — TỰ NHẬP & TÍNH TỰ ĐỘNG</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f0f4f8; }
+        .card { background: white; border-radius: 12px; padding: 16px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+        .btn { padding: 8px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; border: none; }
+        .btn-green { background: #16a34a; color: white; }
+        .btn-red { background: #dc2626; color: white; }
+        .btn-blue { background: #2563eb; color: white; }
+        .btn-orange { background: #f97316; color: white; }
+        .btn-sm { padding: 4px 10px; font-size: 13px; }
+        .input { border: 1px solid #d1d5db; border-radius: 6px; padding: 8px; width: 100%; }
+        .job-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; border-radius: 8px; margin: 6px 0; cursor: pointer; transition: .2s; }
+        .job-item:hover { transform: translateX(4px); }
+        .plus { background: #ecfdf5; color: #065f46; border-left: 4px solid #16a34a; }
+        .minus { background: #fef2f2; color: #991b1b; border-left: 4px solid #dc2626; }
+        .nang { background: #fff7ed; color: #92400e; border-left: 4px solid #f97316; }
+        .sum-box { text-align: center; padding: 16px; border-radius: 12px; }
+        .history-row { border-bottom: 1px solid #eee; padding: 10px 6px; transition: .2s; }
+        .history-row:hover { background: #f9fafb; }
+        .tinh-box { background: #f0fdf4; border-radius: 10px; padding: 14px; margin: 12px 0; border: 2px solid #bbf7d0; }
+    </style>
+</head>
+<body class="max-w-6xl mx-auto p-4">
+
+<h1 class="text-center text-2xl font-bold text-blue-800 mb-4">🏠 BẢNG TÍNH ĐIỂM GIA ĐÌNH — TỰ NHẬP & TÍNH TỰ ĐỘNG</h1>
+
+<!-- === TỔNG KẾT CHÍNH === -->
+<div class="card bg-blue-50 border-2 border-blue-200">
+    <h2 class="font-bold text-lg mb-3 text-center">📊 TỔNG KẾT ĐIỂM TẤT CẢ VIỆC</h2>
+    <div class="grid grid-cols-3 gap-4 text-center">
+        <div class="bg-green-50 p-4 rounded-lg">
+            <div class="text-sm text-gray-600">Tổng điểm cộng ✅</div>
+            <div class="text-2xl font-bold text-green-600" id="tong-cong">0</div>
+        </div>
+        <div class="bg-red-50 p-4 rounded-lg">
+            <div class="text-sm text-gray-600">Tổng điểm trừ/phạt ❌</div>
+            <div class="text-2xl font-bold text-red-600" id="tong-tru">0</div>
+        </div>
+        <div class="bg-blue-50 p-4 rounded-lg border-2 border-blue-400">
+            <div class="text-sm text-gray-600">👉 ĐIỂM CÒN LẠI</div>
+            <div class="text-2xl font-bold text-blue-700" id="con-lai">0</div>
+        </div>
+    </div>
+</div>
+
+<!-- === KHUNG TÍNH ĐIỂM TỰ ĐỘNG KHI NHẬP VIỆC MỚI === -->
+<div class="card tinh-box">
+    <h2 class="font-bold text-lg mb-3 text-green-700">➕ TÍNH ĐIỂM TỰ ĐỘNG — Nhập việc mới</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
+        <div>
+            <label class="font-medium">Tên việc</label>
+            <input type="text" id="ten-viec-moi" class="input" placeholder="VD: Đi chợ mua thực phẩm">
+        </div>
+        <div>
+            <label class="font-medium">Chọn nhóm việc</label>
+            <select id="nhom-viec" class="input" onchange="hienTruongNhap()">
+                <option value="thuong">🔹 Việc thông thường (tính theo thời gian)</option>
+                <option value="nang">💪 Việc nặng (tính theo khối lượng + thể lực)</option>
+                <option value="ky-nang">👩‍🍳 Việc cần kỹ năng/trách nhiệm</option>
+                <option value="phat">⚠️ Hành vi phạt (điểm âm)</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- TRƯỜNG NHẬP ĐỘNG — thay đổi theo nhóm chọn -->
+    <div id="truong-nhap-dong">
+        <label class="font-medium">Thời gian thực hiện (phút)</label>
+        <input type="number" id="thoi-gian" class="input" placeholder="VD: 30">
+        <p class="text-sm text-gray-500 mt-1">→ Tự tính: 5–10 phút = +5đ, 10–20p = +10đ, 20–30p = +15đ, 30–45p = +20đ, trên 45p = +25đ</p>
+    </div>
+
+    <div class="grid grid-cols-2 gap-3 mt-3">
+        <div>
+            <label class="font-medium">Số lần thực hiện</label>
+            <input type="number" id="so-lan" class="input" value="1" min="1">
+        </div>
+        <div>
+            <label class="font-medium">Điểm gợi ý → có thể điều chỉnh</label>
+            <div class="flex items-center gap-2">
+                <input type="number" id="diem-tinh-duoc" class="input" placeholder="Tự tính..." readonly>
+                <button onclick="choPhepSuaDiem()" class="btn btn-sm btn-blue">Sửa</button>
+            </div>
+        </div>
+    </div>
+
+    <button onclick="tinhDiemTuDong()" class="btn btn-orange w-full mt-3">🔢 TÍNH ĐIỂM GỢI Ý</button>
+    <button onclick="luuViecMoi()" class="btn btn-green w-full mt-2">✅ LƯU VÀO DANH SÁCH & TỔNG KẾT</button>
+</div>
+
+<!-- === DANH SÁCH VIỆC ĐÃ LƯU === -->
+<div class="card">
+    <div class="flex justify-between items-center mb-3">
+        <h2 class="font-bold text-lg">📋 TẤT CẢ VIỆC ĐÃ LƯU</h2>
+        <div class="flex gap-2">
+            <button onclick="xuatDuLieu()" class="btn btn-sm btn-blue">📤 Xuất danh sách</button>
+            <button onclick="xoaToanBo()" class="btn btn-sm btn-red">🗑️ Xóa hết</button>
+        </div>
+    </div>
+    <div id="danh-sach-viec">
+        <p class="text-gray-500 italic">Chưa có việc nào được lưu</p>
+    </div>
+</div>
+
+<!-- === LỊCH SỬ THỰC HIỆN === -->
+<div class="card">
+    <h2 class="font-bold text-lg mb-3">📜 LỊCH SỬ LÀM VIỆC</h2>
+    <div id="lich-su-thuc-hien">
+        <p class="text-gray-500 italic">Chưa có hoạt động nào</p>
+    </div>
+</div>
+
+<footer class="text-center text-gray-500 text-sm mt-4">
+    💡 Dữ liệu tự động lưu vĩnh viễn — không mất khi tắt máy / đóng trang<br>
+    ✅ Nhập việc mới → hệ thống tính điểm gợi ý → bạn có thể sửa lại → lưu → tự cập nhật tổng kết
+</footer>
+
+<script>
+// Lưu trữ dữ liệu
+let danhSachViec = JSON.parse(localStorage.getItem('danh-sach-viec') || '[]');
+let lichSuThucHien = JSON.parse(localStorage.getItem('lich-su-thuc-hien') || '[]');
+let choPhepSua = false;
+
+// === Hiển thị trường nhập phù hợp với nhóm chọn ===
+function hienTruongNhap() {
+    const nhom = document.getElementById('nhom-viec').value;
+    const khung = document.getElementById('truong-nhap-dong');
+    
+    switch(nhom) {
+        case 'thuong':
+            khung.innerHTML = `
+                <label class="font-medium">Thời gian thực hiện (phút)</label>
+                <input type="number" id="thoi-gian" class="input" placeholder="VD: 30">
+                <p class="text-sm text-gray-500 mt-1">→ Quy chuẩn: 5–10 phút = +5đ, 10–20p = +10đ, 20–30p = +15đ, 30–45p = +20đ, trên 45p = +25đ</p>
+            `;
+            break;
+        case 'nang':
+            khung.innerHTML = `
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="font-medium">Khối lượng mang (kg)</label>
+                        <input type="number" id="khoi-luong" class="input" placeholder="VD: 6">
+                    </div>
+                    <div>
+                        <label class="font-medium">Cân nặng người làm (kg)</label>
+                        <input type="number" id="can-nang-nguoi" class="input" placeholder="VD: 50">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3 mt-2">
+                    <div>
+                        <label class="font-medium">Số tầng / quãng đường</label>
+                        <input type="number" id="quang-duong" class="input" placeholder="VD: 2">
+                    </div>
+                    <div>
+                        <label class="font-medium">Độ khó thêm (nếu có)</label>
+                        <select id="do-kho" class="input">
+                            <option value="1">Bình thường</option>
+                            <option value="1.3">Đi xa / leo dốc</option>
+                            <option value="1.5">Nặng hơn thông thường</option>
+                            <option value="2">Rất nặng / 2 bình cùng lúc</option>
+                        </select>
+                    </div>
+                </div>
+                <p class="text-sm text-gray-500 mt-1">→ Tính theo tỷ lệ khối lượng/cân nặng + quãng đường</p>
+            `;
+            break;
+        case 'ky-nang':
+            khung.innerHTML = `
+                <label class="font-medium">Thời gian thực hiện (phút)</label>
+                <input type="number" id="thoi-gian" class="input" placeholder="VD: 30">
+                <label class="font-medium mt-2 block">Mức độ kỹ năng / trách nhiệm</label>
+                <select id="he-so-ky-nang" class="input">
+                    <option value="1">Đơn giản, ai cũng làm được</option>
+                    <option value="1.3">Cần cẩn thận, tỉ mỉ</option>
+                    <option value="1.5">Có trách nhiệm / dễ hỏng</option>
+                    <option value="2">Trách nhiệm cao / kỹ năng đặc biệt</option>
+                </select>
+                <p class="text-sm text-gray-500 mt-1">→ Điểm = Thời gian × Hệ số kỹ năng</p>
+            `;
+            break;
+        case 'phat':
+            khung.innerHTML = `
+                <label class="font-medium">Mức độ vi phạm</label>
+                <select id="muc-phat" class="input">
+                    <option value="-5">Nhỏ — Cảnh nhắc nhở</option>
+                    <option value="-10">Trung bình — Vi phạm quy tắc</option>
+                    <option value="-20">Nghiêm trọng — Lặp lại nhiều lần</option>
+                    <option value="-50">Rất nghiêm trọng — Ảnh hưởng gia đình</option>
+                </select>
+                <p class="text-sm text-gray-500 mt-1">→ Điểm âm = trừ trực tiếp vào tổng</p>
+            `;
+            break;
+    }
+    // Reset ô điểm
+    document.getElementById('diem-tinh-duoc').value = '';
+    choPhepSua = false;
+    document.getElementById('diem-tinh-duoc').readOnly = true;
+}
+
+// === Tính điểm tự động theo công thức ===
+function tinhDiemTuDong() {
+    const nhom = document.getElementById('nhom-viec').value;
+    let diem = 0;
+
+    switch(nhom) {
+        case 'thuong':
+            const tg = parseInt(document.getElementById('thoi-gian').value) || 0;
+            if (tg < 5) diem = 3;
+            else if (tg <= 10) diem = 5;
+            else if (tg <= 20) diem = 10;
+            else if (tg <= 30) diem = 15;
+            else if (tg <= 45) diem = 20;
+            else diem = 25;
+            break;
+
+        case 'nang':
+            const kl = parseFloat(document.getElementById('khoi-luong').value) || 0;
+            const cn = parseFloat(document.getElementById('can-nang-nguoi').value) || 60;
+            const qd = parseFloat(document.getElementById('quang-duong').value) || 1;
+            const dk = parseFloat(document.getElementById('do-kho').value) || 1;
+            if (cn <= 0) return alert('Nhập cân nặng hợp lệ!');
+            // Công thức: (khối lượng × quãng đường / cân nặng) × hệ số cơ sở × độ khó
+            diem = Math.round(((kl * qd / cn) * 100) * dk);
+            diem = Math.max(5, diem); // Tối thiểu 5 điểm
+            break;
+
+        case 'ky-nang':
+            const tg_kn = parseInt(document.getElementById('thoi-gian').value) || 0;
+            const hs = parseFloat(document.getElementById('he-so-ky-nang').value) || 1;
+            let diemCoSo = 0;
+            if (tg_kn < 10) diemCoSo = 5;
+            else if (tg_kn <= 20) diemCoSo = 10;
+            else if (tg_kn <= 30) diemCoSo = 15;
+            else if (tg_kn <= 45) diemCoSo = 20;
+            else diemCoSo = 25;
+            diem = Math.round(diemCoSo * hs);
+            break;
+
+        case 'phat':
+            diem = parseInt(document.getElementById('muc-phat').value);
+            break;
+    }
+
+    document.getElementById('diem-tinh-duoc').value = diem;
+}
+
+// === Cho phép sửa điểm thủ công ===
+function choPhepSuaDiem() {
+    choPhepSua = true;
+    document.getElementById('diem-tinh-duoc').readOnly = false;
+    document.getElementById('diem-tinh-duoc').focus();
+}
+
+// === Lưu việc mới vào danh sách ===
+function luuViecMoi() {
+    const ten = document.getElementById('ten-viec-moi').value.trim();
+    const diem = parseInt(document.getElementById('diem-tinh-duoc').value);
+    const lan = parseInt(document.getElementById('so-lan').value) || 1;
+
+    if (!ten) return alert('Nhập tên việc!');
+    if (isNaN(diem)) return alert('Bấm "Tính điểm gợi ý" trước hoặc nhập điểm!');
+
+    // Thêm vào danh sách việc chuẩn
+    const maViec = Date.now();
+    danhSachViec.push({
+        id: maViec,
+        ten: ten,
+        diem: diem,
+        nhom: document.getElementById('nhom-viec').value,
+        ngayTao: new Date().toLocaleString('vi-VN')
+    });
+
+    // Thêm vào lịch sử thực hiện
+    for (let i = 0; i < lan; i++) {
+        lichSuThucHien.unshift({
+            id: Date.now() + i,
+            maViec: maViec,
+            ten: ten,
+            diem: diem,
+            thoiGian: new Date().toLocaleString('vi-VN')
+        });
+    }
+
+    // Lưu & cập nhật
+    luuDuLieu();
+    capNhatTongKet();
+    hienDanhSachViec();
+    hienLichSu();
+
+    // Reset ô nhập
+    document.getElementById('ten-viec-moi').value = '';
+    document.getElementById('diem-tinh-duoc').value = '';
+    document.getElementById('so-lan').value = '1';
+    hienTruongNhap();
+
+    alert(`✅ Đã lưu:\n${ten}\n${diem} điểm × ${lan} lần`);
+}
+
+// === Lưu dữ liệu xuống bộ nhớ ===
+function luuDuLieu() {
+    localStorage.setItem('danh-sach-viec', JSON.stringify(danhSachViec));
+    localStorage.setItem('lich-su-thuc-hien', JSON.stringify(lichSuThucHien));
+}
+
+// === Cập nhật tổng kết ===
+function capNhatTongKet() {
+    let tongCong = 0, tongTru = 0;
+    lichSuThucHien.forEach(i => {
+        if (i.diem >= 0) tongCong += i.diem;
+        else tongTru += Math.abs(i.diem);
+    });
+
+    document.getElementById('tong-cong').textContent = tongCong;
+    document.getElementById('tong-tru').textContent = tongTru;
+    document.getElementById('con-lai').textContent = tongCong - tongTru;
+}
+
+// === Hiển thị danh sách việc đã lưu ===
+function hienDanhSachViec() {
+    const khung = document.getElementById('danh-sach-viec');
+    if (!danhSachViec.length) {
+        khung.innerHTML = '<p class="text-gray-500 italic">Chưa có việc nào được lưu</p>';
+        return;
+    }
+
+    khung.innerHTML = danhSachViec.map(v => {
+        const mau = v.diem >= 0 ? (v.nhom === 'nang' ? 'nang' : 'plus') : 'minus';
+        return `
+            <div class="job-item ${mau}" onclick="thucHienViec(${v.id})">
+                <div>
+                    <div class="font-medium">${v.ten}</div>
+                    <div class="text-xs text-gray-500">Tạo: ${v.ngayTao}</div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="font-bold">${v.diem >= 0 ? '+' : ''}${v.diem} điểm/lần</span>
+                    <button onclick="event.stopPropagation(); xoaViec(${v.id})" class="text-red-400 hover:text-red-600">✕</button>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+// === Nhấn vào việc → ghi nhận làm xong vào lịch sử ===
+function thucHienViec(id) {
+    const viec = danhSachViec.find(v => v.id === id);
+    if (!viec) return;
+
+    lichSuThucHien.unshift({
+        id: Date.now(),
+        maViec: id,
+        ten: viec.ten,
+        diem: viec.diem,
+        thoiGian: new Date().toLocaleString('vi-VN')
+    });
+
+    luuDuLieu();
+    capNhatTongKet();
+    hienLichSu();
+}
+
+// === Hiển thị lịch sử ===
+function hienLichSu() {
+    const khung = document.getElementById('lich-su-thuc-hien');
+    if (!lichSuThucHien.length) {
+        khung.innerHTML = '<p class="text-gray-500 italic">Chưa có hoạt động nào</p>';
+        return;
+    }
+
+    khung.innerHTML = lichSuThucHien.map(i => `
+        <div class="history-row flex justify-between items-center">
+            <div>
+                <div class="font-medium">${i.ten}</div>
+                <div class="text-xs text-gray-500">${i.thoiGian}</div>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="font-bold ${i.diem >= 0 ? 'text-green-600' : 'text-red-600'}">
+                    ${i.diem >= 0 ? '+' : ''}${i.diem}
+                </span>
+                <button onclick="xoaMotMucLS(${i.id})" class="text-red-400 hover:text-red-600">✕</button>
+            </div>
+        </div>
+    `).join('');
+}
+
+// === Xóa từng mục ===
+function xoaViec(id) {
+    if (!confirm('Xóa việc này? Tất cả lịch sử liên quan cũng sẽ bị xóa!')) return;
+    danhSachViec = danhSachViec.filter(v => v.id !== id);
+    lichSuThucHien = lichSuThucHien.filter(i => i.maViec !== id);
+    luuDuLieu(); capNhatTongKet(); hienDanhSachViec(); hienLichSu();
+}
+
+function xoaMotMucLS(id) {
+    if (!confirm('Xóa mục này?')) return;
+    lichSuThucHien = lichSuThucHien.filter(i => i.id !== id);
+    luuDuLieu(); capNhatTongKet(); hienLichSu();
+}
+
+function xoaToanBo() {
+    if (!confirm('⚠️ XÓA HẾT TOÀN BỘ DỮ LIỆU? Không thể hoàn tác!')) return;
+    danhSachViec = []; lichSuThucHien = [];
+    localStorage.clear();
+    capNhatTongKet(); hienDanhSachViec(); hienLichSu();
+}
+
+function xuatDuLieu() {
+    let text = "=== DANH SÁCH VIỆC ===\n";
+    danhSachViec.forEach(v => text += `${v.ten} : ${v.diem} điểm/lần\n`);
+    text += "\n=== LỊCH SỬ THỰC HIỆN ===\n";
+    lichSuThucHien.forEach(i => text += `${i.thoiGian} | ${i.ten} | ${i.diem} điểm\n`);
+    
+    const blob = new Blob([text], {type:'text/plain'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'diem-gia-dinh.txt'; a.click();
+}
+
+// === KHỞI ĐỘNG ===
+capNhatTongKet();
+hienDanhSachViec();
+hienLichSu();
+</script>
+</body>
+</html>

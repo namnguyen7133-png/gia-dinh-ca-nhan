@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ Thống Tích Điểm & Phân Công Gia Đình (Đã sửa lỗi Thêm/Xóa Nhân Sự)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Font Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .tab-btn.active {
+            border-bottom: 3px solid #3b82f6;
+            color: #2563eb;
+            font-weight: 600;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen pb-12">
+
+    <!-- HEADER / NAVIGATION -->
+    <header class="bg-gradient-to-r from-indigo-600 via-blue-600 to-cyan-600 text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center space-x-3">
+                <div class="p-2.5 bg-white/10 backdrop-blur rounded-xl border border-white/20">
+                    <i class="fa-solid fa-house-chimney-crack text-2xl text-yellow-300"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl md:text-2xl font-bold tracking-tight">🏠 Quản Lý & Tích Điểm Gia Đình</h1>
+                    <p class="text-xs text-blue-100">Cập nhật đầy đủ tính năng Thêm/Xóa thành viên & Thống kê Tuần/Tháng/Năm</p>
+                </div>
+            </div>
+            
+            <!-- Dynamic Current Active Profile Summary -->
+            <div id="active-profile-badge" class="bg-white/15 backdrop-blur border border-white/20 px-4 py-2 rounded-xl flex items-center space-x-3">
+                <i class="fa-solid fa-circle-user text-2xl text-cyan-200"></i>
+                <div>
+                    <div class="text-xs text-blue-100">Đang chọn:</div>
+                    <div class="font-bold text-sm text-white" id="badge-name">Chưa chọn hồ sơ</div>
+                </div>
+                <div class="ml-3 pl-3 border-l border-white/30 text-right">
+                    <div class="text-xs text-blue-100">Điểm tích lũy:</div>
+                    <span id="badge-points" class="font-extrabold text-base text-yellow-300">0đ</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTAINER -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 space-y-8">
+
+        <!-- SECTION 1: NHẬP THÔNG TIN CÁ NHÂN & DANH SÁCH HỒ SƠ -->
+        <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-1 bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                <h2 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-user-plus text-indigo-600"></i> Thêm / Cập Nhật Thành Viên
+                </h2>
+                <form id="profile-form" class="space-y-4">
+                    <input type="hidden" id="profile-id">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Họ và tên *</label>
+                        <input type="text" id="input-name" required placeholder="Ví dụ: Nguyễn Văn A" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 text-sm outline-none">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Ngày sinh *</label>
+                            <input type="date" id="input-dob" required class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 text-sm outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Giới tính</label>
+                            <select id="input-gender" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 text-sm outline-none">
+                                <option value="Nam">Nam</option>
+                                <option value="Nữ">Nữ</option>
+                                <option value="Khác">Khác</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Chiều cao (cm)</label>
+                            <input type="number" id="input-height" placeholder="165" min="50" max="250" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 text-sm outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Cân nặng (kg)</label>
+                            <input type="number" id="input-weight" placeholder="60" min="10" max="200" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 text-sm outline-none">
+                        </div>
+                    </div>
+
+                    <div class="pt-2 flex gap-2">
+                        <button type="submit" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 px-4 rounded-lg shadow transition text-sm flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-floppy-disk"></i> Lưu Thành Viên
+                        </button>
+                        <button type="button" onclick="resetProfileForm()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 py-2.5 px-3 rounded-lg transition text-sm" title="Làm mới form">
+                            <i class="fa-solid fa-rotate-right"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Danh Sách Hồ Sơ -->
+            <div class="lg:col-span-2 bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col justify-between">
+                <div>
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-users text-indigo-600"></i> Danh Sách Thành Viên Đã Đăng Ký
+                        </h2>
+                        <span class="text-xs bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-full font-semibold" id="profile-count">0 Thành viên</span>
+                    </div>
+                    <div id="profiles-list-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[260px] overflow-y-auto p-1">
+                        <!-- Danh sách render bằng JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: BẢNG PHÂN CÔNG VIỆC THEO CA -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+            <div class="flex justify-between items-center mb-4 border-b pb-3">
+                <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-calendar-check text-emerald-600"></i> Phân Công Việc Theo Ca Sáng / Chiều
+                </h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-amber-50/50 border border-amber-200 rounded-xl p-4">
+                    <span class="font-bold text-amber-800 text-sm flex items-center gap-2 mb-3">
+                        <i class="fa-solid fa-sun text-amber-500"></i> Ca Sáng (07:30 - 11:30)
+                    </span>
+                    <ul id="suggested-tasks-morning" class="space-y-2 text-sm text-slate-700"></ul>
+                </div>
+                <div class="bg-indigo-50/50 border border-indigo-200 rounded-xl p-4">
+                    <span class="font-bold text-indigo-800 text-sm flex items-center gap-2 mb-3">
+                        <i class="fa-solid fa-cloud-sun text-indigo-500"></i> Ca Chiều (13:30 - 17:30)
+                    </span>
+                    <ul id="suggested-tasks-afternoon" class="space-y-2 text-sm text-slate-700"></ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: TÍNH ĐIỂM CÔNG VIỆC & GIẢI TRÍ -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+            <div class="border-b pb-3 mb-4">
+                <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-square-plus text-emerald-600"></i> Ghi Nhận Công Việc & Đổi Thưởng
+                </h2>
+            </div>
+
+            <!-- Tabs Navigation -->
+            <div class="flex border-b mb-4 overflow-x-auto text-xs sm:text-sm font-medium">
+                <button id="tab-btn-kids" class="tab-btn active px-4 py-2.5 whitespace-nowrap" onclick="switchTaskTab('kids')"><i class="fa-solid fa-house-user text-amber-500 mr-1"></i> Việc Nhà</button>
+                <button id="tab-btn-transport" class="tab-btn px-4 py-2.5 whitespace-nowrap text-slate-500" onclick="switchTaskTab('transport')"><i class="fa-solid fa-motorcycle text-orange-500 mr-1"></i> Xe Máy / Grab</button>
+                <button id="tab-btn-play" class="tab-btn px-4 py-2.5 whitespace-nowrap text-slate-500" onclick="switchTaskTab('play')"><i class="fa-solid fa-gamepad text-rose-500 mr-1"></i> Giờ Chơi / Phạt</button>
+            </div>
+
+            <div id="tab-kids" class="tab-content space-y-2 max-h-[300px] overflow-y-auto"></div>
+            <div id="tab-transport" class="tab-content hidden space-y-2 max-h-[300px] overflow-y-auto"></div>
+            
+            <div id="tab-play" class="tab-content hidden space-y-4">
+                <form id="playtime-form" class="grid grid-cols-1 md:grid-cols-3 gap-3 bg-rose-50/50 p-4 rounded-xl border border-rose-200">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Loại hình</label>
+                        <select id="play-type" class="w-full px-3 py-2 border rounded-lg text-xs">
+                            <option value="phone">Điện thoại (25đ/h)</option>
+                            <option value="tv">Xem TV (15đ/h)</option>
+                            <option value="computer">Máy tính (20đ/h)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Bắt đầu / Kết thúc</label>
+                        <div class="flex gap-1">
+                            <input type="time" id="play-start" required class="w-1/2 px-2 py-2 border rounded-lg text-xs">
+                            <input type="time" id="play-end" required class="w-1/2 px-2 py-2 border rounded-lg text-xs">
+                        </div>
+                    </div>
+                    <div class="flex items-end">
+                        <button type="submit" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-medium py-2 rounded-lg text-xs shadow">Trừ Điểm Chơi</button>
+                    </div>
+                </form>
+                <div class="border border-rose-200 bg-rose-50/20 p-3 rounded-xl" id="penalty-items-container"></div>
+            </div>
+
+            <div class="mt-4 pt-3 border-t flex justify-between items-center">
+                <div class="text-xs text-slate-600">Đã chọn: <span id="selected-tasks-summary" class="font-bold text-emerald-600 text-sm">0 điểm</span></div>
+                <button onclick="submitCompletedTasks()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-2 px-5 rounded-lg text-sm shadow"><i class="fa-solid fa-check mr-1"></i> Ghi Nhận Công Việc</button>
+            </div>
+        </section>
+
+        <!-- SECTION 4: BẢNG TỔNG KẾT & LỌC THEO TUẦN / THÁNG / NĂM -->
+        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-6">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b pb-4">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-chart-pie text-indigo-600"></i> Bảng Tổng Kết Điểm & Lịch Sử
+                    </h2>
+                    <p class="text-xs text-slate-500">Bộ lọc thời gian tự động giúp bạn xem tổng kết theo Tuần, Tháng hoặc Năm.</p>
+                </div>
+
+                <!-- BỘ LỌC THỜI GIAN -->
+                <div class="flex items-center gap-2 bg-slate-100 p-1.5 rounded-xl border border-slate-200">
+                    <i class="fa-solid fa-filter text-slate-500 text-xs ml-2"></i>
+                    <select id="time-filter" onchange="renderSummaryAndLogs()" class="bg-white px-3 py-1.5 border border-slate-300 rounded-lg text-xs font-semibold text-slate-700 outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="all">Tất Cả Thời Gian</option>
+                        <option value="week">Tuần Này</option>
+                        <option value="month">Tháng Này</option>
+                        <option value="year">Năm Nay (2026)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- CARD THỐNG KÊ KẾT QUẢ -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-emerald-50/60 p-4 rounded-xl border border-emerald-200 text-center">
+                    <h3 class="text-xs font-bold text-emerald-800 uppercase mb-1"><i class="fa-solid fa-circle-plus mr-1"></i>Tổng Điểm Thưởng (+)</h3>
+                    <p id="sum-reward-points" class="text-2xl font-extrabold text-emerald-600">+0</p>
+                </div>
+                <div class="bg-rose-50/60 p-4 rounded-xl border border-rose-200 text-center">
+                    <h3 class="text-xs font-bold text-rose-800 uppercase mb-1"><i class="fa-solid fa-circle-minus mr-1"></i>Tổng Điểm Chơi/Phạt (-)</h3>
+                    <p id="sum-penalty-points" class="text-2xl font-extrabold text-rose-600">-0</p>
+                </div>
+                <div class="bg-indigo-50/60 p-4 rounded-xl border border-indigo-200 text-center">
+                    <h3 class="text-xs font-bold text-indigo-800 uppercase mb-1"><i class="fa-solid fa-scale-balanced mr-1"></i>Điểm Tích Lũy Kỳ Này</h3>
+                    <p id="sum-total-points" class="text-2xl font-extrabold text-indigo-600">0</p>
+                </div>
+            </div>
+
+            <!-- BẢNG LOGS -->
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm text-slate-600">
+                    <thead class="bg-slate-50 text-xs text-slate-500 uppercase">
+                        <tr>
+                            <th class="p-3">Thời Gian</th>
+                            <th class="p-3">Phân Loại</th>
+                            <th class="p-3">Nội Dung</th>
+                            <th class="p-3 text-right">Điểm Số</th>
+                            <th class="p-3 text-center">Thao Tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="logs-table-body" class="divide-y divide-slate-100"></tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- JAVASCRIPT LOGIC DÃ SỬA VÀ HOÀN THIỆN -->
+    <script>
+        const DEFAULT_KIDS_REWARDS = [
+            { id: 'kr_ev1', name: 'Đun sôi bình nước 5L', pts: 20 },
+            { id: 'kr_ev2', name: 'Bê bình nước 5L T2 lên T4', pts: 25 },
+            { id: 'kr_ev6', name: 'Lau nhà phòng bếp sạch', pts: 15 },
+            { id: 'kr_ev7', name: 'Rửa & tráng bát đĩa', pts: 15 },
+            { id: 'kr1', name: 'Quét nhà', pts: 5 },
+            { id: 'kr8', name: 'Tự giác hoàn thành bài tập', pts: 15 }
+        ];
+
+        const DEFAULT_TRANSPORT_TASKS = [
+            { id: 'tp1', name: 'Đón trẻ tan học đi bộ (1.8km)', pts: 25, type: 'checkbox' },
+            { id: 'tp2', name: 'Chạy xe máy theo Km', pts: 18, type: 'input_qty', unit: 'km' }
+        ];
+
+        const DEFAULT_PENALTIES = [
+            { id: 'kp1', name: 'Nổi nóng / Trì hoãn', pts: -10 },
+            { id: 'kp5', name: 'Chơi trước khi làm', pts: -50 },
+            { id: 'kp6', name: 'Làm rơi vỡ cặp lồng cơm (Shopee)', pts: -45 }
+        ];
+
+        let appState = {
+            profiles: [],
+            activeProfileId: null,
+            kidsRewards: [...DEFAULT_KIDS_REWARDS],
+            transportTasks: [...DEFAULT_TRANSPORT_TASKS],
+            penalties: [...DEFAULT_PENALTIES],
+            shiftTasks: [
+                { id: 'st1', name: 'Mở cửa hàng & Nấu cơm sáng', time: 'morning', pts: 80 },
+                { id: 'st2', name: 'Đón trẻ & Dọn cửa hàng', time: 'afternoon', pts: 75 }
+            ]
+        };
+
+        function saveToLocalStorage() {
+            localStorage.setItem('family_points_app_v6', JSON.stringify(appState));
+        }
+
+        function loadFromLocalStorage() {
+            const data = localStorage.getItem('family_points_app_v6');
+            if (data) {
+                try { appState = { ...appState, ...JSON.parse(data) }; } catch (e) {}
+            }
+        }
+
+        window.onload = function() {
+            loadFromLocalStorage();
+
+            // Nếu chưa có thành viên nào, thêm mẫu 1 người
+            if (!appState.profiles || appState.profiles.length === 0) {
+                const sample = {
+                    id: 'prof_' + Date.now(),
+                    name: 'Nguyễn Văn An',
+                    dob: '2014-05-10',
+                    gender: 'Nam',
+                    height: 145,
+                    weight: 38,
+                    points: 25,
+                    logs: [
+                        { id: 'log_1', timestamp: Date.now() - 86400000, time: new Date(Date.now() - 86400000).toLocaleString('vi-VN'), type: 'Thưởng (+)', detail: 'Quét nhà (+5)', pts: 5 },
+                        { id: 'log_2', timestamp: Date.now(), time: new Date().toLocaleString('vi-VN'), type: 'Thưởng (+)', detail: 'Đun sôi bình nước 5L (+20)', pts: 20 }
+                    ]
+                };
+                appState.profiles = [sample];
+                appState.activeProfileId = sample.id;
+                saveToLocalStorage();
+            }
+
+            if (!appState.activeProfileId && appState.profiles.length > 0) {
+                appState.activeProfileId = appState.profiles[0].id;
+            }
+
+            setupFormListeners();
+            renderAll();
+        };
+
+        function getActiveProfile() {
+            return appState.profiles.find(p => p.id === appState.activeProfileId);
+        }
+
+        function renderAll() {
+            renderProfilesList();
+            renderActiveProfileHeader();
+            renderScheduleSuggestions();
+            renderTaskLists();
+            renderSummaryAndLogs();
+            calculateSelectedTasksPoints();
+        }
+
+        // RENDER DANH SÁCH THÀNH VIÊN + XÓA + CHỌN
+        function renderProfilesList() {
+            const container = document.getElementById('profiles-list-container');
+            document.getElementById('profile-count').textContent = `${appState.profiles.length} Thành viên`;
+            container.innerHTML = '';
+
+            appState.profiles.forEach(p => {
+                const isActive = p.id === appState.activeProfileId;
+                const card = document.createElement('div');
+                card.className = `p-3 rounded-xl border transition flex justify-between items-center ${
+                    isActive ? 'border-indigo-500 bg-indigo-50/60 shadow-sm ring-1 ring-indigo-500' : 'border-slate-200 bg-white hover:border-slate-300'
+                }`;
+                
+                card.innerHTML = `
+                    <div class="cursor-pointer flex-1" onclick="selectProfile('${p.id}')">
+                        <div class="font-bold text-sm text-slate-800 flex items-center gap-1.5">
+                            ${p.name}
+                            ${isActive ? '<span class="text-[10px] bg-indigo-600 text-white px-1.5 py-0.2 rounded">Đang chọn</span>' : ''}
+                        </div>
+                        <div class="text-xs text-slate-500">${p.gender} • ${p.height || '--'}cm / ${p.weight || '--'}kg</div>
+                    </div>
+                    <div class="flex items-center space-x-2 pl-2">
+                        <span class="font-bold text-indigo-600 text-sm mr-1">${p.points || 0}đ</span>
+                        <button onclick="editProfile('${p.id}')" class="text-slate-400 hover:text-indigo-600 p-1 text-xs" title="Sửa"><i class="fa-solid fa-pen"></i></button>
+                        <button onclick="deleteProfile('${p.id}')" class="text-slate-400 hover:text-rose-600 p-1 text-xs" title="Xóa"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function selectProfile(id) {
+            appState.activeProfileId = id;
+            saveToLocalStorage();
+            renderAll();
+        }
+
+        // CẤU HÌNH CÁC HÀM XỬ LÝ THÊM/SỬA/XÓA THÀNH VIÊN
+        function setupFormListeners() {
+            const profileForm = document.getElementById('profile-form');
+            profileForm.onsubmit = function(e) {
+                e.preventDefault();
+                const id = document.getElementById('profile-id').value;
+                const name = document.getElementById('input-name').value.trim();
+                const dob = document.getElementById('input-dob').value;
+                const gender = document.getElementById('input-gender').value;
+                const height = parseFloat(document.getElementById('input-height').value) || 0;
+                const weight = parseFloat(document.getElementById('input-weight').value) || 0;
+
+                if (!name) return alert('Vui lòng nhập họ tên!');
+
+                if (id) {
+                    // Cập nhật thành viên cũ
+                    const profile = appState.profiles.find(p => p.id === id);
+                    if (profile) {
+                        profile.name = name;
+                        profile.dob = dob;
+                        profile.gender = gender;
+                        profile.height = height;
+                        profile.weight = weight;
+                    }
+                } else {
+                    // Thêm thành viên mới
+                    const newProfile = {
+                        id: 'prof_' + Date.now(),
+                        name: name,
+                        dob: dob,
+                        gender: gender,
+                        height: height,
+                        weight: weight,
+                        points: 0,
+                        logs: []
+                    };
+                    appState.profiles.push(newProfile);
+                    appState.activeProfileId = newProfile.id;
+                }
+
+                saveToLocalStorage();
+                resetProfileForm();
+                renderAll();
+                alert('Đã lưu thông tin thành viên thành công!');
+            };
+
+            // Form tính giờ chơi
+            document.getElementById('playtime-form').onsubmit = function(e) {
+                e.preventDefault();
+                const active = getActiveProfile();
+                if (!active) return alert('Vui lòng chọn thành viên trước!');
+
+                const playStart = document.getElementById('play-start').value;
+                const playEnd = document.getElementById('play-end').value;
+                const playType = document.getElementById('play-type').value;
+
+                if (!playStart || !playEnd) return alert('Vui lòng nhập giờ bắt đầu và kết thúc!');
+
+                const [sH, sM] = playStart.split(':').map(Number);
+                const [eH, eM] = playEnd.split(':').map(Number);
+                let duration = (eH * 60 + eM) - (sH * 60 + sM);
+                if (duration <= 0) duration += 24 * 60;
+
+                let rate = playType === 'tv' ? 15 : (playType === 'computer' ? 20 : 25);
+                const pts = Math.round((duration / 60) * rate);
+
+                active.points = (active.points || 0) - pts;
+                if (!active.logs) active.logs = [];
+                active.logs.unshift({
+                    id: 'log_' + Date.now(),
+                    timestamp: Date.now(),
+                    time: new Date().toLocaleString('vi-VN'),
+                    type: 'Trừ (-)',
+                    detail: `Dùng thiết bị (${playStart} - ${playEnd})`,
+                    pts: -pts
+                });
+
+                saveToLocalStorage();
+                renderAll();
+                document.getElementById('play-start').value = '';
+                document.getElementById('play-end').value = '';
+            };
+        }
+
+        function editProfile(id) {
+            const profile = appState.profiles.find(p => p.id === id);
+            if (!profile) return;
+            document.getElementById('profile-id').value = profile.id;
+            document.getElementById('input-name').value = profile.name;
+            document.getElementById('input-dob').value = profile.dob;
+            document.getElementById('input-gender').value = profile.gender;
+            document.getElementById('input-height').value = profile.height || '';
+            document.getElementById('input-weight').value = profile.weight || '';
+        }
+
+        function deleteProfile(id) {
+            if (!confirm('Bạn có chắc chắn muốn XÓA thành viên này cùng toàn bộ lịch sử điểm số?')) return;
+            
+            appState.profiles = appState.profiles.filter(p => p.id !== id);
+            
+            if (appState.activeProfileId === id) {
+                appState.activeProfileId = appState.profiles.length > 0 ? appState.profiles[0].id : null;
+            }
+
+            saveToLocalStorage();
+            resetProfileForm();
+            renderAll();
+        }
+
+        function resetProfileForm() {
+            document.getElementById('profile-id').value = '';
+            document.getElementById('profile-form').reset();
+        }
+
+        function renderActiveProfileHeader() {
+            const active = getActiveProfile();
+            document.getElementById('badge-name').textContent = active ? active.name : 'Chưa chọn';
+            document.getElementById('badge-points').textContent = `${active ? active.points || 0 : 0}đ`;
+        }
+
+        function renderScheduleSuggestions() {
+            document.getElementById('suggested-tasks-morning').innerHTML = appState.shiftTasks.filter(t => t.time === 'morning').map(t => `<li>• <b>${t.name}</b> (+${t.pts}đ)</li>`).join('');
+            document.getElementById('suggested-tasks-afternoon').innerHTML = appState.shiftTasks.filter(t => t.time === 'afternoon').map(t => `<li>• <b>${t.name}</b> (+${t.pts}đ)</li>`).join('');
+        }
+
+        function renderTaskLists() {
+            document.getElementById('tab-kids').innerHTML = appState.kidsRewards.map(item => `
+                <div class="flex items-center justify-between p-1.5 hover:bg-slate-50 border-b">
+                    <label class="flex items-center space-x-2 cursor-pointer"><input type="checkbox" data-pts="${item.pts}" data-name="${item.name}" class="task-checkbox rounded" onchange="calculateSelectedTasksPoints()"><span>${item.name}</span></label>
+                    <span class="font-bold text-emerald-600">+${item.pts}đ</span>
+                </div>
+            `).join('');
+
+            document.getElementById('tab-transport').innerHTML = appState.transportTasks.map(item => `
+                <div class="flex items-center justify-between p-1.5 hover:bg-slate-50 border-b">
+                    <label class="flex items-center space-x-2 cursor-pointer"><input type="checkbox" data-pts="${item.pts}" data-name="${item.name}" class="task-checkbox rounded" onchange="calculateSelectedTasksPoints()"><span>${item.name}</span></label>
+                    <span class="font-bold text-orange-600">+${item.pts}đ</span>
+                </div>
+            `).join('');
+
+            document.getElementById('penalty-items-container').innerHTML = appState.penalties.map(item => `
+                <div class="flex items-center justify-between p-1 hover:bg-rose-100/50">
+                    <label class="flex items-center space-x-2 cursor-pointer"><input type="checkbox" data-pts="${item.pts}" data-name="${item.name}" class="task-checkbox rounded" onchange="calculateSelectedTasksPoints()"><span class="text-xs">${item.name}</span></label>
+                    <span class="font-bold text-rose-600 text-xs">${item.pts}đ</span>
+                </div>
+            `).join('');
+        }
+
+        function calculateSelectedTasksPoints() {
+            let total = 0;
+            document.querySelectorAll('.task-checkbox:checked').forEach(cb => total += parseInt(cb.getAttribute('data-pts') || 0));
+            document.getElementById('selected-tasks-summary').textContent = `${total >= 0 ? '+' : ''}${total} điểm`;
+            return total;
+        }
+
+        function submitCompletedTasks() {
+            const active = getActiveProfile();
+            if (!active) return alert('Vui lòng chọn thành viên!');
+            const totalPts = calculateSelectedTasksPoints();
+            if (totalPts === 0) return alert('Vui lòng chọn ít nhất 1 công việc!');
+
+            let taskDetails = [];
+            document.querySelectorAll('.task-checkbox:checked').forEach(cb => taskDetails.push(cb.getAttribute('data-name')));
+
+            active.points = (active.points || 0) + totalPts;
+            if (!active.logs) active.logs = [];
+            active.logs.unshift({
+                id: 'log_' + Date.now(),
+                timestamp: Date.now(),
+                time: new Date().toLocaleString('vi-VN'),
+                type: totalPts >= 0 ? 'Thưởng (+)' : 'Trừ (-)',
+                detail: taskDetails.join(', '),
+                pts: totalPts
+            });
+
+            saveToLocalStorage();
+            document.querySelectorAll('.task-checkbox').forEach(cb => cb.checked = false);
+            renderAll();
+            alert('Đã cộng điểm thành công!');
+        }
+
+        // TỔNG KẾT & LỌC THEO TUẦN / THÁNG / NĂM
+        function renderSummaryAndLogs() {
+            const active = getActiveProfile();
+            const tbody = document.getElementById('logs-table-body');
+            const filterValue = document.getElementById('time-filter').value;
+
+            if (!active || !active.logs || active.logs.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-xs text-slate-400">Chưa có lịch sử hoạt động.</td></tr>`;
+                document.getElementById('sum-reward-points').innerText = '+0';
+                document.getElementById('sum-penalty-points').innerText = '-0';
+                document.getElementById('sum-total-points').innerText = '0';
+                return;
+            }
+
+            const now = new Date();
+            const filteredLogs = active.logs.filter(log => {
+                if (filterValue === 'all') return true;
+                const logDate = new Date(log.timestamp || Date.now());
+
+                if (filterValue === 'week') {
+                    const startOfWeek = new Date(now);
+                    const day = now.getDay() || 7;
+                    startOfWeek.setDate(now.getDate() - day + 1);
+                    startOfWeek.setHours(0, 0, 0, 0);
+                    return logDate >= startOfWeek;
+                }
+
+                if (filterValue === 'month') {
+                    return logDate.getMonth() === now.getMonth() && logDate.getFullYear() === now.getFullYear();
+                }
+
+                if (filterValue === 'year') {
+                    return logDate.getFullYear() === now.getFullYear();
+                }
+                return true;
+            });
+
+            let sumReward = 0;
+            let sumPenalty = 0;
+
+            tbody.innerHTML = filteredLogs.map(log => {
+                if (log.pts > 0) sumReward += log.pts;
+                else sumPenalty += Math.abs(log.pts);
+
+                return `
+                    <tr class="hover:bg-slate-50 border-b">
+                        <td class="p-3 text-xs text-slate-500">${log.time}</td>
+                        <td class="p-3"><span class="px-2 py-0.5 rounded text-xs ${log.pts >= 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${log.type}</span></td>
+                        <td class="p-3 text-xs">${log.detail}</td>
+                        <td class="p-3 text-right font-bold text-xs ${log.pts >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${log.pts >= 0 ? '+' : ''}${log.pts}đ</td>
+                        <td class="p-3 text-center"><button onclick="deleteLog('${log.id}')" class="text-slate-400 hover:text-rose-600 text-xs"><i class="fa-solid fa-trash"></i></button></td>
+                    </tr>
+                `;
+            }).join('');
+
+            document.getElementById('sum-reward-points').innerText = `+${sumReward}`;
+            document.getElementById('sum-penalty-points').innerText = `-${sumPenalty}`;
+            document.getElementById('sum-total-points').innerText = `${sumReward - sumPenalty}`;
+        }
+
+        function deleteLog(logId) {
+            const active = getActiveProfile();
+            if (!active) return;
+            const idx = active.logs.findIndex(l => l.id === logId);
+            if (idx !== -1) {
+                active.points -= active.logs[idx].pts;
+                active.logs.splice(idx, 1);
+                saveToLocalStorage();
+                renderAll();
+            }
+        }
+
+        function switchTaskTab(tabName) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+            document.getElementById(`tab-btn-${tabName}`).classList.add('active');
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>

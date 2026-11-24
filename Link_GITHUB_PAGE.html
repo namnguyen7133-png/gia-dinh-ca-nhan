@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Quản lý Link GitHub – An Châu Ngọc</title>
+  <style>
+    body { font-family: Arial; background:#f5f5f5; padding:20px }
+    .box { background:#fff; padding:15px; max-width:600px; margin:auto; border-radius:8px }
+    input, button { padding:8px; width:100%; margin-top:8px }
+    button { cursor:pointer }
+    .link-box { background:#eee; padding:10px; margin-top:10px; word-break:break-all }
+  </style>
+</head>
+<body>
+
+<div class="box">
+  <h2>🔗 Lưu & Copy Link GitHub (chống trùng Facebook)</h2>
+
+  <input id="linkInput" placeholder="Dán link GitHub Pages vào đây">
+  <button onclick="saveLink()">💾 Lưu link</button>
+
+  <hr>
+
+  <div class="link-box" id="activeLink">Chưa có link</div>
+
+  <button onclick="copyLink()">📋 Copy link để dán Facebook</button>
+  <button onclick="clearLinks()">🗑️ Xóa tất cả link</button>
+</div>
+
+<script>
+  const STORAGE_KEY = "github_links";
+
+  function getLinks() {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+  }
+
+  function saveLink() {
+    const input = document.getElementById("linkInput");
+    const link = input.value.trim();
+    if (!link) return alert("Chưa nhập link");
+
+    const links = getLinks();
+    links.push(link);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(links));
+    input.value = "";
+    alert("Đã lưu link");
+    showRandomLink();
+  }
+
+  function randomCode() {
+    return Math.random().toString(36).substring(2, 10);
+  }
+
+  function showRandomLink() {
+    const links = getLinks();
+    if (links.length === 0) return;
+
+    const base = links[Math.floor(Math.random() * links.length)];
+    const finalLink = base + "?r=" + randomCode();
+    document.getElementById("activeLink").textContent = finalLink;
+  }
+
+  function copyLink() {
+    const text = document.getElementById("activeLink").textContent;
+    if (!text || text === "Chưa có link") return;
+
+    navigator.clipboard.writeText(text);
+    alert("Đã copy link");
+  }
+
+  function clearLinks() {
+    if (confirm("Xóa toàn bộ link đã lưu?")) {
+      localStorage.removeItem(STORAGE_KEY);
+      document.getElementById("activeLink").textContent = "Chưa có link";
+    }
+  }
+
+  showRandomLink();
+</script>
+
+</body>
+</html>

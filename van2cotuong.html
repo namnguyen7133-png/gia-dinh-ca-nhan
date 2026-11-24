@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bàn Cờ 90 Ô: Hôn Nhân & Gia Đình - Khó Khăn & Suôn Sẻ Vợ Chồng</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font Inter & Font Awesome Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        danger: {
+                            50: '#fff1f2',
+                            100: '#ffe4e6',
+                            500: '#f43f5e',
+                            600: '#e11d48',
+                            700: '#be123c',
+                            900: '#881337',
+                        },
+                        success: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            900: '#14532d',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar for inner scrollable components */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.05);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0,0,0,0.2);
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(0,0,0,0.3);
+        }
+
+        /* Chessboard Cell Styling */
+        .board-cell {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .board-cell:hover {
+            transform: translateY(-3px) scale(1.03);
+            z-index: 10;
+        }
+
+        /* Modal backdrop blur */
+        .backdrop-blur-custom {
+            backdrop-filter: blur(8px);
+        }
+
+        /* Responsive Grid for 9 columns */
+        .grid-cols-9-custom {
+            grid-template-columns: repeat(9, minmax(0, 1fr));
+        }
+
+        @media (max-width: 768px) {
+            .grid-cols-9-custom {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 font-sans min-h-screen flex flex-col justify-between selection:bg-indigo-500 selection:text-white">
+
+    <!-- Header Section -->
+    <header class="bg-slate-800/90 border-b border-slate-700/80 sticky top-0 z-30 backdrop-blur-md px-4 py-3 shadow-lg">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="p-2.5 bg-gradient-to-tr from-rose-500 via-purple-600 to-emerald-500 rounded-xl shadow-md">
+                    <i class="fa-solid fa-heart text-2xl text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl md:text-2xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-rose-400 via-pink-200 to-emerald-400">
+                        BÀN CỜ 90 Ô: BÍ QUYẾT VỢ CHỒNG HÒA THUẬN
+                    </h1>
+                    <p class="text-xs text-slate-400">45 Thách Thức & Giải Pháp Vượt Qua | 45 Điều Suôn Sẻ & Bí Quyết Giữ Lửa</p>
+                </div>
+            </div>
+
+            <!-- Global Search & Filter Controls -->
+            <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
+                <div class="relative flex-1 md:w-64">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                    <input type="text" id="searchInput" oninput="handleSearch()" placeholder="Tìm theo chủ đề, từ khóa..."
+                        class="w-full pl-9 pr-4 py-1.5 text-sm bg-slate-900/80 border border-slate-700 rounded-lg focus:outline-none focus:border-indigo-500 text-slate-200 placeholder-slate-500 transition">
+                </div>
+
+                <div class="flex bg-slate-900 p-1 rounded-lg border border-slate-700 text-xs">
+                    <button onclick="filterType('all')" id="btn-all" class="px-3 py-1.5 rounded-md font-medium transition bg-indigo-600 text-white">Tất Cả (90)</button>
+                    <button onclick="filterType('difficult')" id="btn-difficult" class="px-3 py-1.5 rounded-md font-medium text-slate-400 hover:text-white transition">Khó Khăn (45)</button>
+                    <button onclick="filterType('favorable')" id="btn-favorable" class="px-3 py-1.5 rounded-md font-medium text-slate-400 hover:text-white transition">Suôn Sẻ (45)</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="max-w-7xl mx-auto w-full px-4 py-6 flex-grow flex flex-col gap-6">
+
+        <!-- Legend & Overview Panel -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Left Header Legend -->
+            <div class="bg-gradient-to-r from-rose-950/40 to-slate-800/60 border border-rose-900/40 rounded-xl p-4 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <span class="w-4 h-4 rounded-full bg-rose-500 shadow-lg shadow-rose-500/50 flex-shrink-0"></span>
+                    <div>
+                        <h2 class="font-bold text-rose-300 text-base">Bên Tả (Ô 1 - 45): Thách Thức & Cách Giải Quyết</h2>
+                        <p class="text-xs text-slate-400">Các mâu thuẫn, xung đột thường gặp & Hướng hòa giải</p>
+                    </div>
+                </div>
+                <span class="text-xs font-mono font-bold px-2.5 py-1 bg-rose-950 text-rose-300 border border-rose-800 rounded-md">1 - 45</span>
+            </div>
+
+            <!-- Right Header Legend -->
+            <div class="bg-gradient-to-r from-emerald-950/40 to-slate-800/60 border border-emerald-900/40 rounded-xl p-4 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <span class="w-4 h-4 rounded-full bg-emerald-500 shadow-lg shadow-emerald-500/50 flex-shrink-0"></span>
+                    <div>
+                        <h2 class="font-bold text-emerald-300 text-base">Bên Hữu (Ô 46 - 90): Suôn Sẻ & Bí Quyết Giữ Lửa</h2>
+                        <p class="text-xs text-slate-400">Điểm tựa hòa hợp, sự đồng điệu & Duy trì bền vững</p>
+                    </div>
+                </div>
+                <span class="text-xs font-mono font-bold px-2.5 py-1 bg-emerald-950 text-emerald-300 border border-emerald-800 rounded-md">46 - 90</span>
+            </div>
+        </div>
+
+        <!-- 90-Cell Interactive Board -->
+        <div class="bg-slate-800/50 border border-slate-700/60 rounded-2xl p-3 md:p-5 shadow-2xl backdrop-blur-sm relative overflow-hidden">
+            <div class="hidden md:flex justify-between items-center text-[10px] font-mono text-slate-500 mb-2 px-2">
+                <span>CỘT 1</span><span>CỘT 2</span><span>CỘT 3</span><span>CỘT 4</span>
+                <span class="text-amber-400 font-bold tracking-widest px-3 py-0.5 rounded bg-amber-950/60 border border-amber-800/50">RANH GIỚI HÒA HỢP HÔN NHÂN</span>
+                <span>CỘT 6</span><span>CỘT 7</span><span>CỘT 8</span><span>CỘT 9</span>
+            </div>
+
+            <div id="chessboard" class="grid grid-cols-9-custom gap-2 md:gap-2.5">
+                <!-- Javascript will inject 90 cells here -->
+            </div>
+        </div>
+
+        <!-- Info / Tip Banner -->
+        <div class="bg-slate-800/40 border border-slate-700/40 rounded-xl p-3 text-xs text-slate-400 flex items-center gap-3">
+            <i class="fa-solid fa-circle-info text-indigo-400 text-lg"></i>
+            <span><strong>Hướng dẫn:</strong> Bấm vào bất kỳ ô nào trên bàn cờ để mở chi tiết <strong>Nội dung bối cảnh</strong>, <strong>Thách thức / Lợi thế</strong> và <strong>Phương án xử lý / Tránh rủi ro cụ thể</strong>.</span>
+        </div>
+    </main>
+
+    <!-- Modal Popup for Cell Detail -->
+    <div id="detailModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-custom hidden opacity-0 transition-opacity duration-300">
+        <div id="modalContainer" class="bg-slate-900 border border-slate-700 w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden transform scale-95 transition-transform duration-300 flex flex-col max-h-[90vh]">
+            
+            <!-- Modal Header -->
+            <div id="modalHeader" class="p-5 border-b border-slate-800 flex items-start justify-between relative">
+                <div class="flex items-center gap-3">
+                    <span id="modalBadge" class="w-10 h-10 rounded-xl flex items-center justify-center text-lg font-extrabold text-white shadow-lg">01</span>
+                    <div>
+                        <span id="modalCategory" class="text-xs uppercase font-bold tracking-wider px-2 py-0.5 rounded border">BỐI CẢNH</span>
+                        <h3 id="modalTitle" class="text-lg md:text-xl font-bold text-white mt-1">Tiêu đề ô</h3>
+                    </div>
+                </div>
+                <button onclick="closeModal()" class="text-slate-400 hover:text-white p-2 rounded-lg hover:bg-slate-800 transition">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+
+            <!-- Modal Content (Scrollable) -->
+            <div class="p-6 overflow-y-auto space-y-5 text-slate-300 text-sm">
+                
+                <!-- Section 1: Context/Background -->
+                <div class="bg-slate-800/60 border border-slate-700/60 rounded-xl p-4">
+                    <h4 class="text-slate-400 text-xs font-bold uppercase tracking-wider mb-1 flex items-center gap-2">
+                        <i class="fa-solid fa-clock-rotate-left text-amber-400"></i> Bối Cảnh Xã Hội & Thực Trạng
+                    </h4>
+                    <p id="modalContext" class="text-slate-200 leading-relaxed font-medium"></p>
+                </div>
+
+                <!-- Section 2: Main Point (Khó khăn hoặc Thuận lợi) -->
+                <div id="modalMainBox" class="border rounded-xl p-4">
+                    <h4 id="modalMainHeading" class="text-xs font-bold uppercase tracking-wider mb-1 flex items-center gap-2">
+                        <!-- Icon injected by JS -->
+                    </h4>
+                    <p id="modalMainContent" class="leading-relaxed font-medium text-slate-100"></p>
+                </div>
+
+                <!-- Section 3: Actionable Solution / Risk Avoidance -->
+                <div id="modalActionBox" class="bg-slate-800/90 border border-indigo-500/30 rounded-xl p-4">
+                    <h4 id="modalActionHeading" class="text-indigo-400 text-xs font-bold uppercase tracking-wider mb-1 flex items-center gap-2">
+                        <i class="fa-solid fa-lightbulb text-indigo-400"></i> Giải Pháp & Quản Trị Rủi Ro
+                    </h4>
+                    <p id="modalActionContent" class="text-indigo-100 leading-relaxed font-medium"></p>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="p-4 bg-slate-950/60 border-t border-slate-800/80 flex justify-between items-center text-xs">
+                <span class="text-slate-500">Mã ô: <span id="modalCellId" class="font-mono font-bold text-slate-300">#0</span></span>
+                <button onclick="closeModal()" class="px-5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold rounded-lg transition">Đóng Hộp Thoại</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-slate-950 border-t border-slate-800/80 py-4 text-center text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto px-4">
+            Ứng dụng Bàn cờ 90 Ô - Phân tích Đa chiều Bối cảnh Sinh Con Trai & Quản trị Rủi ro Xã hội © 2026
+        </div>
+    </footer>
+
+    <!-- JavaScript Data & Logic -->
+    <script>
+        // Data Array: 90 Full Detailed Items (45 Marriage Difficulties + 45 Marriage Smooth & Harmony Factors)
+        const boardData = [
+            // ==================== BÊN TRÁI: 45 KHÓ KHĂN VỢ CHỒNG & GIẢI PHÁP (Ô 1 đến 45) ====================
+            {
+                id: 1, type: 'difficult', title: 'Bất đồng quản lý tài chính gia đình',
+                context: 'Một bên có thói quen chi tiêu phóng khoáng, thích trải nghiệm; bên còn lại quá thắt chặt, tích lũy phòng rủi ro.',
+                main: 'Gây ra các cuộc tranh cãi thường xuyên về việc mua sắm, đầu tư hay tiết kiệm, tạo cảm giác bị kiểm soát hoặc thiếu an toàn.',
+                action: 'Lập ngân sách chung công khai, tạo quỹ cá nhân riêng cho mỗi người tự do chi tiêu và cùng chốt các khoản đầu tư lớn.'
+            },
+            {
+                id: 2, type: 'difficult', title: 'Xung đột phương pháp nuôi dạy con cái',
+                context: 'Một người theo trường phái nghiêm khắc, kỷ luật quân sếp; người kia chọn cách nuông chiều, bao bọc con.',
+                main: 'Trẻ em rơi vào hoang mang, biết lợi dụng sự bất đồng của bố mẹ; vợ chồng đổ lỗi cho nhau khi con mắc sai lầm.',
+                action: 'Thống nhất nguyên tắc giáo dục khi không có mặt con; tuyệt đối không phản bác đối phương trước mặt con cái.'
+            },
+            {
+                id: 3, type: 'difficult', title: 'Mâu thuẫn mối quan hệ Mẹ chồng - Nàng dâu',
+                context: 'Sự khác biệt thói quen sinh hoạt thế hệ, khoảng cách tư duy và tâm lý muốn giữ ảnh hưởng với con trai.',
+                main: 'Người vợ cảm thấy cô lập và bị khắt khe; người chồng mắc kẹt ở giữa, bất lực không biết bênh vực ai.',
+                action: 'Chồng cần giữ vai trò cầu nối công bằng; chủ động ở riêng nếu xung đột quá gay gắt để bảo vệ hạnh phúc gia đình.'
+            },
+            {
+                id: 4, type: 'difficult', title: 'Phân công việc nhà không đều',
+                context: 'Một người gánh vác toàn bộ việc nội trợ, chăm con sau giờ làm; người kia coi việc nhà là của phụ nữ hoặc ỷ lại.',
+                main: 'Người làm nhiều bị kiệt sức, uất ức dồn nén dài ngày dẫn đến bùng nổ xung đột hoặc lạnh nhạt tình cảm.',
+                action: 'Liệt kê danh sách công việc rõ ràng, chia sẻ linh hoạt theo thời gian biểu của hai người hoặc dùng dịch vụ hỗ trợ.'
+            },
+            {
+                id: 5, type: 'difficult', title: 'Bất đồng tần suất và nhu cầu tình dục',
+                context: 'Sự lệch pha về nhu cầu ân ái giữa hai vợ chồng do áp lực công việc, tuổi tác hay cảm xúc cá nhân.',
+                main: 'Người có nhu cầu cao cảm thấy bị từ chối, tự ti; người ít nhu cầu cảm thấy bị gượng ép và coi đó là nghĩa vụ nặng nề.',
+                action: 'Giao tiếp cởi mở không ngại ngùng, chủ động tạo không gian lãng mạn và tìm sự tư vấn từ bác sĩ tâm lý/sinh lý.'
+            },
+            {
+                id: 6, type: 'difficult', title: 'Sự ghen tuông vô cớ và thiếu niềm tin',
+                context: 'Nghi ngờ đối phương qua các mối quan hệ đồng nghiệp, mạng xã hội do ám ảnh quá khứ hoặc sự thiếu minh bạch.',
+                main: 'Bóp nghẹt không gian riêng tư, thường xuyên kiểm tra điện thoại, tra hỏi làm tổn thương lòng tự trọng của nhau.',
+                action: 'Minh bạch về các mối quan hệ, chủ động giới thiệu bạn bè với bạn đời và xây dựng niềm tin từ những việc nhỏ.'
+            },
+            {
+                id: 7, type: 'difficult', title: 'Áp lực kinh tế suy thoái & nợ nần',
+                context: 'Mất việc làm, kinh doanh thua lỗ hoặc các khoản nợ vay mua nhà/xe vượt quá khả năng chi trả.',
+                main: 'Căng thẳng tâm lý tột độ khiến vợ chồng dễ gắt gỏng, đổ lỗi và đánh mất niềm vui trong đời sống hàng ngày.',
+                action: 'Cùng ngồi lại tái cấu trúc nợ, cắt giảm chi tiêu không cần thiết, động viên tinh thần đồng lòng vượt khó.'
+            },
+            {
+                id: 8, type: 'difficult', title: 'Thiếu thời gian chất lượng dành cho nhau',
+                context: 'Bận rộn với sự nghiệp, tăng ca liên tục hoặc sa đà vào thiết bị điện tử sau khi về nhà.',
+                main: 'Vợ chồng sống chung như hai người bạn cùng phòng, tình cảm nhạt dần và khoảng cách tâm lý ngày càng rộng.',
+                action: 'Cam kết "15 phút không điện thoại" mỗi tối, đặt lịch hẹn hò đôi 1-2 lần/tháng để hâm nóng tình cảm.'
+            },
+            {
+                id: 9, type: 'difficult', title: 'Thói quen xấu và tệ nạn cá nhân',
+                context: 'Một bên sa đà vào nhậu nhẹt, thuốc lá, nghiện game, cờ bạc hoặc thức khuya vô độ.',
+                main: 'Tàn phá sức khỏe, ảnh hưởng kinh tế gia đình và làm mất đi hình mẫu tốt đẹp đối với con cái.',
+                action: 'Đặt ra ranh giới cứng rắn, kiên quyết yêu cầu đối phương trị liệu hoặc thay đổi kèm lộ trình giám sát.'
+            },
+            {
+                id: 10, type: 'difficult', title: 'Áp lực và can thiệp từ gia đình nhà ngoại',
+                context: 'Nhà ngoại can thiệp sâu vào các quyết định nội bộ của hai vợ chồng hoặc so sánh rể với người khác.',
+                main: 'Người chồng cảm thấy bị xem thường, tổn thương tự trọng, gây rạn nứt mối quan hệ với họ hàng bên vợ.',
+                action: 'Người vợ cần khéo léo thiết lập ranh giới với cha mẹ đẻ, giữ kín các mâu thuẫn nội bộ vợ chồng.'
+            },
+            {
+                id: 11, type: 'difficult', title: 'Chênh lệch về trình độ và tốc độ phát triển',
+                context: 'Một người liên tục học hỏi thăng tiến; người kia giậm chân tại chỗ, ngần ngại thay đổi.',
+                main: 'Mất đi tiếng nói chung trong quan điểm sống, cảm giác lệch pha khi trò chuyện về công việc hay xã hội.',
+                action: 'Người phát triển nhanh hãy kiên nhẫn kéo bạn đời theo; người chậm hơn cần chủ động học hỏi để không tụt hậu.'
+            },
+            {
+                id: 12, type: 'difficult', title: 'Sự im lặng độc hại khi xảy ra xung đột (Silent Treatment)',
+                context: 'Thay vì đối thoại giải quyết, một hoặc cả hai chọn cách chiến tranh lạnh, phớt lờ đối phương nhiều ngày.',
+                main: 'Tích tụ ức chế, khiến vết thương tâm lý kéo dài và khó hàn gắn hơn cả việc cãi nhau trực tiếp.',
+                action: 'Quy định quy tắc "không giận quá 24h", chủ động mở lời bằng những hành động quan tâm nhỏ.'
+            },
+            {
+                id: 13, type: 'difficult', title: 'Ngoại tình tư tưởng hoặc thể xác',
+                context: 'Rung động với người thứ ba do sự thiếu hụt cảm xúc tại gia đình hoặc tìm kiếm sự mới lạ.',
+                main: 'Phá hủy niềm tin cốt lõi của hôn nhân, gây ra tổn thương sâu sắc khó phục hồi hoàn toàn.',
+                action: 'Thành thật đối diện, nếu muốn hàn gắn phải cắt đứt hoàn toàn với người thứ ba và tham gia tư vấn tâm lý chuyên sâu.'
+            },
+            {
+                id: 14, type: 'difficult', title: 'Khác biệt về tôn giáo, tín ngưỡng hoặc văn hóa vùng miền',
+                context: 'Quan niệm tâm linh, tục lệ cúng bái hoặc phong cách sinh hoạt vùng miền đối lập.',
+                main: 'Dễ xảy ra va chạm vào các dịp lễ tết, giỗ chạp hoặc khi quyết định các nghi lễ cho con cái.',
+                action: 'Tôn trọng sự khác biệt của nhau, không ép buộc đối phương phải cải đạo hay từ bỏ phong tục quê hương.'
+            },
+            {
+                id: 15, type: 'difficult', title: 'Vấn đề hiếm muộn hoặc vô sinh',
+                context: 'Gặp khó khăn trong việc sinh con sau nhiều năm kết hôn dù đã can thiệp y tế.',
+                main: 'Áp lực từ hai bên họ hàng, chi phí chữa trị tốn kém và sự căng thẳng dồn nén giữa hai vợ chồng.',
+                action: 'Đồng hành kiên nhẫn, yêu thương đối phương vì chính họ chứ không chỉ vì mục đích sinh con; cân nhắc nhận con nuôi.'
+            },
+            {
+                id: 16, type: 'difficult', title: 'Khủng hoảng tâm lý sau sinh của người vợ',
+                context: 'Thay đổi nội tiết tố, mệt mỏi vì chăm con nhỏ và cảm giác bị bỏ rơi.',
+                main: 'Người vợ dễ gắt gỏng, trầm cảm; người chồng cảm thấy bị đẩy ra xa và không thấu hiểu được áp lực của vợ.',
+                action: 'Chồng chủ động thức đêm phụ chăm con, lắng nghe xoa dịu cảm xúc của vợ và hỗ trợ y tế kịp thời.'
+            },
+            {
+                id: 17, type: 'difficult', title: 'Thái độ coi thường gia đình đối phương',
+                context: 'Lời nói hoặc hành động thiếu tôn trọng cha mẹ, anh chị em của bạn đời do chênh lệch hoàn cảnh.',
+                main: 'Đánh vào lòng tự trọng cao nhất của đối phương, tạo nên vết thù hằn rất khó tha thứ.',
+                action: 'Luôn giữ thái độ kính trọng tối thiểu với cha mẹ hai bên; tuyệt đối không xúc phạm nguồn gốc của nhau.'
+            },
+            {
+                id: 18, type: 'difficult', title: 'Nhiễm thói quen chỉ trích và phán xét',
+                context: 'Bắt lỗi những điểm nhỏ nhặt của đối phương hàng ngày thay vì ghi nhận những đóng góp.',
+                main: 'Xói mòn sự tự tin và tình cảm, tạo không khí gia đình ngột ngạt, luôn trong trạng thái phòng thủ.',
+                action: 'Áp dụng quy tắc 5:1 (5 lời khen ngợi tích cực cho 1 góp ý chân thành); tập trung vào điểm tốt của bạn đời.'
+            },
+            {
+                id: 19, type: 'difficult', title: 'Chiến tranh tâm lý về việc "Ai kiếm nhiều tiền hơn"',
+                context: 'Thu nhập của vợ/chồng vượt trội hơn người kia dẫn đến sự lệch pha về quyền lực trong nhà.',
+                main: 'Người kiếm ít tiền cảm thấy lép kẹp, bị coi thường; người kiếm nhiều tiền dễ sinh thói áp đặt, gia trưởng.',
+                action: 'Công nhận mọi sự đóng góp (cả tiền bạc lẫn chăm sóc nhà cửa) đều có giá trị ngang nhau cho hạnh phúc chung.'
+            },
+            {
+                id: 20, type: 'difficult', title: 'Sự can thiệp của bạn bè thân thiết',
+                context: 'Nói xấu bạn đời với bạn bè hoặc nghe lời khuyên tiêu cực từ bên ngoài để giải quyết việc gia đình.',
+                main: 'Làm trầm trọng thêm mâu thuẫn, mất đi sự riêng tư và tạo góc nhìn thiên lệch về bạn đời.',
+                action: 'Giữ chuyện gia đình riêng tư; chỉ tham khảo ý kiến từ các chuyên gia hoặc người thực sự trung lập.'
+            },
+            {
+                id: 21, type: 'difficult', title: 'Xung đột khi sống chung với gia đình chồng/vợ',
+                context: 'Thiếu không gian riêng tư cho hai vợ chồng do ở chung nhà nhiều thế hệ.',
+                main: 'Các mâu thuẫn nhỏ nhặt hàng ngày về ăn uống, giờ giấc dễ tích tụ thành xung đột lớn.',
+                action: 'Lập kế hoạch tài chính rõ ràng để ra ở riêng hoặc thỏa thuận rõ không gian riêng tư khi sống chung.'
+            },
+            {
+                id: 22, type: 'difficult', title: 'Tự ý quyết định các việc lớn trong nhà',
+                context: 'Một bên tự mua xe, đầu tư, cho vay tiền hoặc đổi việc mà không bàn bạc trước.',
+                main: 'Tạo cảm giác không được tôn trọng, thiếu tin tưởng và phá vỡ sự đồng thuận trong hôn nhân.',
+                action: 'Quy định hạn mức tài chính hoặc danh mục công việc bắt buộc phải có sự đồng ý của cả hai.'
+            },
+            {
+                id: 23, type: 'difficult', title: 'Bất đồng về nơi sinh sống và lập nghiệp',
+                context: 'Một người muốn ở lại thành phố phát triển; người kia muốn về quê gần cha mẹ hoặc thay đổi môi trường.',
+                main: 'Dẫn đến tình trạng vợ chồng sống xa nhau (yêu xa) kéo dài hoặc một bên phải chịu đựng hi sinh ngầm.',
+                action: 'Phân tích cơ hội sự nghiệp và tương lai con cái một cách logic; đưa ra mốc thời gian trải nghiệm cụ thể.'
+            },
+            {
+                id: 24, type: 'difficult', title: 'Không chấp nhận được sự thay đổi ngoại hình của bạn đời',
+                context: 'Sự thay đổi vóc dáng, cân nặng hoặc lão hóa sau sinh và theo thời gian.',
+                main: 'Giảm bớt sự hấp dẫn giới tính, xuất hiện những lời chê bai vô tình làm tổn thương đối phương.',
+                action: 'Cùng nhau tập luyện thể thao, ăn uống lành mạnh và trân trọng những nét đẹp tâm hồn, sự hy sinh.'
+            },
+            {
+                id: 25, type: 'difficult', title: 'Bạo lực ngôn từ (Emotional Abuse)',
+                context: 'Dùng những từ ngữ xúc phạm, mỉa mai, dọa nạt hoặc hạ thấp giá trị nhân phẩm của đối phương khi tức giận.',
+                main: 'Gây tổn thương tâm lý dai dẳng, phá hủy lòng tự trọng và sự an toàn trong căn nhà.',
+                action: 'Dừng cuộc trò chuyện ngay khi mất kiểm soát; thiết lập ranh giới không chấp nhận bạo lực ngôn từ.'
+            },
+            {
+                id: 26, type: 'difficult', title: 'Sự vô ơn và coi sự hy sinh của đối phương là hiển nhiên',
+                context: 'Không bao giờ nói lời cảm ơn hay ghi nhận những điều bạn đời làm cho mình và gia đình.',
+                main: 'Khiến người hy sinh cảm thấy bị lợi dụng, kiệt sức và mất đi động lực chăm sóc gia đình.',
+                action: 'Thực hành nói lời "cảm ơn" và "xin lỗi" hàng ngày từ những việc nhỏ nhất như nấu ăn, dọn dẹp.'
+            },
+            {
+                id: 27, type: 'difficult', title: 'Ám ảnh bởi mối tình cũ của đối phương',
+                context: 'Liên tục so sánh bản thân hoặc bạn đời với người yêu cũ trong quá khứ.',
+                main: 'Tạo ra sự tự ti, ghen tuông vô lý và đào xới lại những chuyện đã qua làm căng thẳng mối quan hệ.',
+                action: 'Tập trung vào hiện tại và tương lai; hiểu rằng đối phương chọn mình vì những giá trị duy nhất.'
+            },
+            {
+                id: 28, type: 'difficult', title: 'Mâu thuẫn trong việc phân chia trách nhiệm giỗ chạp, Lễ Tết',
+                context: 'Tranh cãi về việc Tết này về nhà nội hay nhà ngoại, hoặc đóng góp chi phí cúng giỗ.',
+                main: 'Gây cảm giác bị thiên vị, bất công giữa hai bên gia đình mỗi khi đến dịp Lễ Tết.',
+                action: 'Lập lịch luân phiên Tết nội/Tết ngoại công bằng hoặc chia đôi kỳ nghỉ cho cả hai gia đình.'
+            },
+            {
+                id: 29, type: 'difficult', title: 'Bệnh lý mãn tính hoặc biến cố sức khỏe bất ngờ',
+                context: 'Một bên mắc bệnh hiểm nghèo, tai nạn đột ngột mất khả năng lao động.',
+                main: 'Tạo gánh nặng chăm sóc và tài chính cực lớn lên người còn lại, dễ gây suy sụp tinh thần.',
+                action: 'Chuẩn bị bảo hiểm sức khỏe sớm; giữ vững lời thề hôn nhân "bên nhau khi ốm đau cũng như khỏe mạnh".'
+            },
+            {
+                id: 30, type: 'difficult', title: 'Sự nghiện ngập công nghệ và mạng xã hội',
+                context: 'Dành toàn bộ thời gian rảnh lướt TikTok, Facebook, nhắn tin bạn bè trên mạng.',
+                main: 'Bỏ bê việc trò chuyện trực tiếp, thiếu sự kết nối ánh mắt và cảm xúc chân thật với bạn đời.',
+                action: 'Thiết lập "Vùng không công nghệ" trong phòng ngủ và trong các bữa ăn gia đình.'
+            },
+            {
+                id: 31, type: 'difficult', title: 'Khủng hoảng tuổi trung niên (Midlife Crisis)',
+                context: 'Tâm lý muốn thay đổi bứt phá, lo sợ tuổi già ở giai đoạn 40-50 tuổi.',
+                main: 'Dễ có những quyết định bồng bột như đổi nghề rủi ro, cặp kè người trẻ hơn để tìm lại tuổi xuân.',
+                action: 'Cùng nhau tìm kiếm những sở thích mới, đồng hành trải nghiệm để vượt qua giai đoạn chao đảo.'
+            },
+            {
+                id: 32, type: 'difficult', title: 'Xung đột khi con cái bước vào tuổi dậy thì',
+                context: 'Sự ngột ngạt trong nhà khi con cái phản kháng, hai vợ chồng đổ lỗi cho nhau về cách dạy con.',
+                main: 'Căng thẳng leo thang từ con cái sang mối quan hệ trực tiếp của hai vợ chồng.',
+                action: 'Vợ chồng giữ vững sự đồng thuận, cùng học kiến thức tâm lý lứa tuổi để bình tĩnh xử lý.'
+            },
+            {
+                id: 33, type: 'difficult', title: 'Sự ích kỷ, đặt cái "Tôi" cá nhân lên trên gia đình',
+                context: 'Luôn muốn mình là người chiến thắng trong mọi cuộc tranh luận, không chịu nhường nhịn.',
+                main: 'Thắng cuộc tranh cãi nhưng thua một mối quan hệ; làm đối phương kiệt sức và rút lui.',
+                action: 'Học cách hạ cái "Tôi" xuống; nhắc nhở bản thân rằng "Mục tiêu là cùng nhau hạnh phúc, không phải thắng thua".'
+            },
+            {
+                id: 34, type: 'difficult', title: 'Sự giấu giếm tài sản hoặc khoản nợ riêng',
+                context: 'Lén lút lập quỹ đen quá lớn hoặc giấu giếm các khoản vay nợ cho người khác mượn.',
+                main: 'Khi bị phát hiện sẽ phá hủy hoàn toàn nền tảng tin tưởng tài chính giữa hai người.',
+                action: 'Minh bạch các khoản tài chính cá nhân; thỏa thuận rõ ràng mức độ tự chủ tài chính được phép.'
+            },
+            {
+                id: 35, type: 'difficult', title: 'Ghen tuông công việc & sự thăng tiến của đối phương',
+                context: 'Cảm thấy tự ti hoặc đố kỵ khi thấy vợ/chồng đạt được thành tựu sự nghiệp rực rỡ hơn mình.',
+                main: 'Dùng lời lẽ mỉa mai, thiếu sự ủng hộ chân thành dành cho những nỗ lực của bạn đời.',
+                action: 'Nhìn nhận thành công của bạn đời là thành công chung của cả gia đình; tự hào thay vì đố kỵ.'
+            },
+            {
+                id: 36, type: 'difficult', title: 'Khác biệt về gu thẩm mỹ và phong cách sống',
+                context: 'Sự đối lập về phong cách trang trí nhà cửa, gu ăn mặc, âm nhạc hay ẩm thực.',
+                main: 'Dễ phát sinh những cãi vã nhỏ nhặt hàng ngày gây khó chịu trong không gian sống chung.',
+                action: 'Dành không gian riêng cho sở thích cá nhân; thỏa thuận phong cách trung hòa cho không gian chung.'
+            },
+            {
+                id: 37, type: 'difficult', title: 'Sự lạnh nhạt sau khi con cái trưởng thành (Hội chứng tổ chim trống)',
+                context: 'Khi các con ra ở riêng, vợ chồng đối diện với nhau mà không còn chủ đề con cái để kết nối.',
+                main: 'Cảm giác trống trải, nhận ra hai người đã trở nên xa lạ sau nhiều năm chỉ tập trung lo cho con.',
+                action: 'Tái khám phá sở thích đôi lứa, cùng nhau đi du lịch và lên kế hoạch cho tuổi hưu trí ấm áp.'
+            },
+            {
+                id: 38, type: 'difficult', title: 'Thiếu sự bao dung cho những lỗi lầm nhỏ trong quá khứ',
+                context: 'Thường xuyên "nhắc lại chuyện cũ", đào xới sai lầm đã qua mỗi khi có tranh cãi mới.',
+                main: 'Khiến sai lầm quá khứ không bao giờ khép lại được, dồn đối phương vào đường cùng.',
+                action: 'Một khi đã tha thứ thì tuyệt đối không nhắc lại chuyện cũ; tập trung giải quyết vấn đề hiện tại.'
+            },
+            {
+                id: 39, type: 'difficult', title: 'Áp lực phải đóng vai "Gia đình hoàn hảo" trước xã hội',
+                context: 'Gượng ép tỏ ra hạnh phúc trên mạng xã hội hay trước mặt họ hàng dù bên trong đầy rạn nứt.',
+                main: 'Tạo tâm lý mệt mỏi, giả tạo và ngăn cản việc đối diện giải quyết thực chất vấn đề.',
+                action: 'Sống thật với cảm xúc của mình; tập trung cải thiện mối quan hệ bên trong hơn là thể hiện ra ngoài.'
+            },
+            {
+                id: 40, type: 'difficult', title: 'Sự thiếu kiên nhẫn khi bạn đời gặp thất bại',
+                context: 'Trần tình trách móc, thở dài than vắn khi vợ/chồng thất bại trong kinh doanh hay mất việc.',
+                main: 'Đánh gục tinh thần đối phương ở thời điểm họ cần điểm tựa nhất.',
+                action: 'Trở thành hậu phương vững chắc, động viên "Làm lại từ đầu, em/anh luôn bên cạnh".'
+            },
+            {
+                id: 41, type: 'difficult', title: 'Xung đột về việc nuôi thú cưng trong nhà',
+                context: 'Một người quá yêu động vật; người kia dị ứng, sợ bẩn hoặc không muốn tốn chi phí nuôi.',
+                main: 'Gây ra va chạm hàng ngày về vệ sinh nhà cửa và thời gian chăm sóc.',
+                action: 'Thỏa thuận quy tắc chăm sóc, giữ vệ sinh nghiêm ngặt hoặc chọn loại thú cưng phù hợp với cả hai.'
+            },
+            {
+                id: 42, type: 'difficult', title: 'Lệch pha về nhịp sinh học (Cú đêm vs Bình minh)',
+                context: 'Một người thích thức khuya làm việc/giải trí; người kia có thói quen ngủ sớm dậy sớm.',
+                main: 'Ảnh hưởng đến giấc ngủ của nhau, giảm thời gian sinh hoạt chung vào đầu/cuối ngày.',
+                action: 'Tôn trọng không gian ngủ, sử dụng đèn đọc sách cá nhân và giữ yên tĩnh khi đối phương nghỉ ngơi.'
+            },
+            {
+                id: 43, type: 'difficult', title: 'Thiếu sự lãng mạn sau nhiều năm kết hôn',
+                context: 'Coi hôn nhân là cơm áo gạo tiền, bỏ qua các ngày kỷ niệm, lời khen hay quà tặng.',
+                main: 'Tình yêu chuyển thành thói quen nhàm chán, dễ bị xao xuyến bởi những cử chỉ lãng mạn bên ngoài.',
+                action: 'Duy trì những hành động nhỏ: ôm 30 giây mỗi sáng, nhắn tin yêu thương bất ngờ, tặng quà ngày kỷ niệm.'
+            },
+            {
+                id: 44, type: 'difficult', title: 'Sự áp đặt tư tưởng "Đàn ông xây nhà, đàn bà xây tổ ấm" cứng nhắc',
+                context: 'Tư duy khuôn mẫu cũ ngăn cản sự linh hoạt hỗ trợ lẫn nhau trong thời đại mới.',
+                main: 'Gây ra sự bất công khi phụ nữ vừa đi làm kiếm tiền vừa phải gánh trọn việc nhà.',
+                action: 'Linh hoạt chia sẻ mọi vai trò dựa trên năng lực và thời gian thực tế của mỗi người.'
+            },
+            {
+                id: 45, type: 'difficult', title: 'Không chịu tìm kiếm sự trợ giúp y tế/tâm lý khi rạn nứt sâu',
+                context: 'Giữ sĩ diện, giấu giếm rạn nứt cho đến khi tình cảm hoàn toàn vỡ vụn không thể cứu vãn.',
+                main: 'Đẩy hôn nhân đến kết cục ly hôn đáng tiếc dù vẫn còn cơ hội hàn gắn.',
+                action: 'Gạt bỏ sĩ diện, chủ động tìm đến các chuyên gia tư vấn hôn nhân gia đình khi bế tắc.'
+            },
+
+            // ==================== BÊN PHẢI: 45 THUẬN LỢI VỢ CHỒNG & BÍ QUYẾT GIỮ LỬA (Ô 46 đến 90) ====================
+            {
+                id: 46, type: 'favorable', title: 'Đồng điệu về mục tiêu tài chính & Tiết kiệm',
+                context: 'Cả hai vợ chồng cùng thống nhất kế hoạch chi tiêu, đầu tư dài hạn cho tương lai.',
+                main: 'Tạo nền tảng kinh tế gia đình vững chắc, an tâm tích lũy và tránh mọi tranh cãi tiền bạc.',
+                action: 'Bí quyết duy trì: Tổ chức "Họp tài chính gia đình" định kỳ hàng tháng để rà soát mục tiêu.'
+            },
+            {
+                id: 47, type: 'favorable', title: 'Giao tiếp cởi mở, không giấu giếm cảm xúc',
+                context: 'Sẵn sàng chia sẻ mọi niềm vui, nỗi buồn, sự lo âu với bạn đời mà không sợ bị phán xét.',
+                main: 'Tạo nên sự thấu hiểu sâu sắc, giải tỏa căng thẳng ngay từ khi mới manh nha.',
+                action: 'Bí quyết duy trì: Luôn lắng nghe chân thành không ngắt lời khi đối phương trải lòng.'
+            },
+            {
+                id: 48, type: 'favorable', title: 'Tôn trọng không gian riêng tư của nhau',
+                context: 'Hiểu rằng mỗi người ngoài hôn nhân vẫn cần có bạn bè, sở thích và khoảng trời riêng.',
+                main: 'Giúp mỗi cá nhân phát triển toàn diện, không cảm thấy bị bóp nghẹt hay tù túng.',
+                action: 'Bí quyết duy trì: Dành cho nhau những "ngày tự do" để mỗi người làm điều mình thích.'
+            },
+            {
+                id: 49, type: 'favorable', title: 'Đồng thuận tuyệt đối trong nuôi dạy con',
+                context: 'Cùng chung triết lý giáo dục, nhất quán trong cách khen thưởng và kỷ luật con.',
+                main: 'Con cái ngoan ngoãn, phát triển tâm lý lành mạnh; bố mẹ nhàn nhã và yêu thương nhau hơn.',
+                action: 'Bí quyết duy trì: Cùng đọc sách nuôi dạy con và tham gia các khóa học làm cha mẹ.'
+            },
+            {
+                id: 50, type: 'favorable', title: 'Biết nhường nhịn và kiểm soát cái "Tôi" đúng lúc',
+                context: 'Một người nóng thì người kia biết dịu xuống, không cố thắng bằng mọi giá khi cãi vã.',
+                main: 'Giúp mọi cuộc xung đột hạ nhiệt nhanh chóng, không bị đẩy đi quá xa.',
+                action: 'Bí quyết duy trì: Nhớ lại nguyên tắc "Một người giận thì một người bớt lời".'
+            },
+            {
+                id: 51, type: 'favorable', title: 'Phân công việc nhà tự giác và ăn ý',
+                context: 'Chủ động đỡ đần công việc nội trợ mà không cần chờ đối phương phải nhắc nhở.',
+                main: 'Tạo sự công bằng, giảm nhẹ gánh nặng thể chất cho cả hai sau ngày làm việc.',
+                action: 'Bí quyết duy trì: Đột xuất làm giúp công việc của bạn đời như một hành động yêu thương.'
+            },
+            {
+                id: 52, type: 'favorable', title: 'Sự ủng hộ ấm áp từ hai bên gia đình nội ngoại',
+                context: 'Cha mẹ hai bên văn minh, tôn trọng quyết định riêng của vợ chồng và hỗ trợ khi cần.',
+                main: 'Tạo hậu phương tinh thần vững chắc, tăng thêm sự gắn kết dòng họ hai bên.',
+                action: 'Bí quyết duy trì: Thường xuyên thăm hỏi, hiếu thảo bình đẳng với cả hai bên bố mẹ.'
+            },
+            {
+                id: 53, type: 'favorable', title: 'Hòa hợp tuyệt đối trong đời sống ân ái',
+                context: 'Thấu hiểu mong muốn sinh lý của đối phương, luôn chủ động làm mới đời sống tình dục.',
+                main: 'Giữ vững ngọn lửa lãng mạn, tăng cường sự gắn kết tế bào cảm xúc và thể xác.',
+                action: 'Bí quyết duy trì: Thường xuyên đổi mới không gian và chia sẻ mong muốn thầm kín.'
+            },
+            {
+                id: 54, type: 'favorable', title: 'Cùng sở thích thể thao, du lịch hoặc nghệ thuật',
+                context: 'Có chung niềm đam mê chạy bộ, leo núi, xem phim hoặc chăm sóc cây cảnh.',
+                main: 'Tạo ra nhiều kỷ niệm đẹp chung, luôn có chủ đề thú vị để trò chuyện mỗi ngày.',
+                action: 'Bí quyết duy trì: Lên kế hoạch chinh phục những chuyến đi hoặc mục tiêu sở thích mới.'
+            },
+            {
+                id: 55, type: 'favorable', title: 'Khả năng tha thứ và buông bỏ sai lầm nhanh chóng',
+                context: 'Không chấp nhặt những lỗi nhỏ, sẵn sàng xin lỗi khi sai và bao dung khi bạn đời lỡ lời.',
+                main: 'Giúp không khí gia đình luôn nhẹ nhàng, ấm áp và đầy lòng vị tha.',
+                action: 'Bí quyết duy trì: Tập trung vào bản chất tốt đẹp của bạn đời thay vì lỗi sót nhỏ.'
+            },
+            {
+                id: 56, type: 'favorable', title: 'Sự hài hước và biết tạo tiếng cười trong nhà',
+                context: 'Biết dùng lời nói đùa hóm hỉnh để giải tỏa những tình huống căng thẳng.',
+                main: 'Biến ngôi nhà thành nơi tràn ngập niềm vui, giúp xua tan áp lực công việc bên ngoài.',
+                action: 'Bí quyết duy trì: Cùng xem phim hài, kể cho nhau nghe những chuyện buồn cười hàng ngày.'
+            },
+            {
+                id: 57, type: 'favorable', title: 'Tương xứng về trình độ học vấn & Quan điểm sống',
+                context: 'Có nền tảng tri thức và thế giới quan tương đồng từ trước khi kết hôn.',
+                main: 'Dễ dàng đạt được sự đồng thuận trong các quyết định lớn của cuộc sống.',
+                action: 'Bí quyết duy trì: Cùng nhau đọc sách, thảo luận về các chủ đề thời sự xã hội.'
+            },
+            {
+                id: 58, type: 'favorable', title: 'Biết ơn và trân trọng sự hy sinh của nhau',
+                context: 'Thường xuyên nói lời cảm ơn và thể hiện sự trân trọng với những gì bạn đời gánh vác.',
+                main: 'Làm cho đối phương cảm thấy giá trị của mình được công nhận, sẵn lòng cống hiến thêm.',
+                action: 'Bí quyết duy trì: Viết những nốt ghi chú yêu thương ngẫu nhiên để lại trên bàn làm việc.'
+            },
+            {
+                id: 59, type: 'favorable', title: 'Kỹ năng giải quyết xung đột trên tinh thần Xây dựng',
+                context: 'Tập trung vào giải pháp cho vấn đề chứ không tấn công vào cá nhân bạn đời.',
+                main: 'Xung đột trở thành cơ hội để thấu hiểu nhau hơn thay vì làm rạn nứt tình cảm.',
+                action: 'Bí quyết duy trì: Sử dụng câu cấu trúc "Em/Anh cảm thấy... khi..." thay vì "Tại sao anh/em...".'
+            },
+            {
+                id: 60, type: 'favorable', title: 'Công khai minh bạch hoàn toàn về tài chính',
+                context: 'Không có quỹ đen bí mật, cùng đứng tên tài sản và nắm rõ mọi nguồn thu chi.',
+                main: 'Xây dựng sự tin tưởng tuyệt đối, loại bỏ nghi ngờ tiền bạc trong hôn nhân.',
+                action: 'Bí quyết duy trì: Sử dụng ứng dụng quản lý tài chính chung cho gia đình.'
+            },
+            {
+                id: 61, type: 'favorable', title: 'Trở thành bạn tri kỷ của nhau (Best Friends)',
+                context: 'Coi bạn đời là người bạn thân nhất để tâm sự mọi chuyện trên trời dưới đất.',
+                main: 'Tình yêu được bọc trong tình bạn bền chặt, không bao giờ cảm thấy chán nhau.',
+                action: 'Bí quyết duy trì: Duy trì thói quen đi dạo và tâm sự mỗi buổi tối.'
+            },
+            {
+                id: 62, type: 'favorable', title: 'Đồng lòng vượt qua biến cố kinh tế / Sức khỏe',
+                context: 'Kề vai sát cánh khi một bên gặp khó khăn kinh doanh hoặc ốm đau bệnh tật.',
+                main: 'Tôi luyện tình cảm thêm sắt son, minh chứng cho lời thề hôn nhân chân thật.',
+                action: 'Bí quyết duy trì: Nhắc lại những kỷ niệm khó khăn đã từng cùng nhau vượt qua.'
+            },
+            {
+                id: 63, type: 'favorable', title: 'Biết khen ngợi bạn đời trước mặt người khác',
+                context: 'Tự hào giới thiệu và dành những lời có cánh cho vợ/chồng trước bạn bè, đồng nghiệp.',
+                main: 'Nâng cao sự tự tin và lòng tự trọng của bạn đời, củng cố tình yêu mãnh liệt.',
+                action: 'Bí quyết duy trì: Tuyệt đối không chê bai bạn đời trước mặt người thứ ba.'
+            },
+            {
+                id: 64, type: 'favorable', title: 'Duy trì nghi thức gia đình ấm áp (Family Traditions)',
+                context: 'Cùng nhau ăn cơm tối, xem phim cuối tuần hoặc đi du lịch cố định hàng năm.',
+                main: 'Tạo nên mảng ký ức gia đình gắn kết bền chặt qua nhiều thế hệ.',
+                action: 'Bí quyết duy trì: Giữ vững các nghi thức này dù bận rộn đến đâu.'
+            },
+            {
+                id: 65, type: 'favorable', title: 'Độc lập tài chính cá nhân tương đối',
+                context: 'Cả hai đều có nguồn thu nhập riêng ổn định, không phụ thuộc hoàn toàn vào đối phương.',
+                main: 'Tạo sự tự tin, thế cân bằng bình đẳng và sự chủ động trong cuộc sống.',
+                action: 'Bí quyết duy trì: Khuyến khích bạn đời phát triển sự nghiệp riêng.'
+            },
+            {
+                id: 66, type: 'favorable', title: 'Hòa hợp về gu ẩm thực và thói quen ăn uống',
+                context: 'Cùng thích những món ăn giống nhau, vui vẻ khi vào bếp nấu nướng cùng nhau.',
+                main: 'Bữa ăn gia đình luôn tràn ngập tiếng cười và sự ngon miệng.',
+                action: 'Bí quyết duy trì: Thường xuyên cùng nhau học nấu các món ăn mới.'
+            },
+            {
+                id: 67, type: 'favorable', title: 'Thấu hiểu ngôn ngữ tình yêu của bạn đời (Love Languages)',
+                context: 'Biết đối phương thích Lời khen, Quà tặng, Sự phục vụ, Thời gian hay Cử chỉ âu ếm.',
+                main: 'Tác động đúng nhu cầu cảm xúc, giúp đối phương luôn cảm thấy được yêu thương trọn vẹn.',
+                action: 'Bí quyết duy trì: Thực hành đúng ngôn ngữ tình yêu mà bạn đời mong muốn.'
+            },
+            {
+                id: 68, type: 'favorable', title: 'Cùng chung lý tưởng sống & Tinh thần hướng thiện',
+                context: 'Cùng tham gia các hoạt động từ thiện, giúp đỡ cộng đồng và hướng tới lối sống lành mạnh.',
+                main: 'Tạo nên sự đồng điệu về tâm hồn ở mức độ cao nhất.',
+                action: 'Bí quyết duy trì: Trích một phần quỹ gia đình làm từ thiện hàng năm.'
+            },
+            {
+                id: 69, type: 'favorable', title: 'Biết cách tự chăm sóc bản thân để không trở thành gánh nặng',
+                context: 'Ý thức rèn luyện sức khỏe, giữ gìn vóc dáng và tinh thần minh mẫn.',
+                main: 'Mang lại năng lượng tích cực cho căn nhà, giúp bạn đời an tâm công tác.',
+                action: 'Bí quyết duy trì: Cùng đăng ký các gói tập gym, yoga hoặc thể thao đôi.'
+            },
+            {
+                id: 70, type: 'favorable', title: 'Sự nhạy bén nhận biết khi bạn đời mệt mỏi',
+                context: 'Chỉ cần nhìn ánh mắt hay bước chân là biết bạn đời đang căng thẳng để chủ động sẻ chia.',
+                main: 'Mang lại sự an ủi kịp thời, biến nhà thành nơi trú ẩn an toàn nhất.',
+                action: 'Bí quyết duy trì: Pha một ly trà ấm, chủ động làm hết việc nhà khi thấy bạn đời mệt.'
+            },
+            {
+                id: 71, type: 'favorable', title: 'Hỗ trợ sự nghiệp của bạn đời hết lòng',
+                context: 'Sẵn sàng lùi lại một bước chăm con để bạn đời đi học nâng cao hoặc hoàn thành dự án lớn.',
+                main: 'Tạo điều kiện cho đối phương bứt phá sự nghiệp mà không bị vướng bận.',
+                action: 'Bí quyết duy trì: Luân phiên ưu tiên mốc phát triển sự nghiệp cho từng người.'
+            },
+            {
+                id: 72, type: 'favorable', title: 'Tôn trọng bạn bè và các mối quan hệ xã hội của bạn đời',
+                context: 'Vui vẻ đón tiếp bạn bè của vợ/chồng đến nhà chơi mà không tỏ thái độ khó chịu.',
+                main: 'Mở rộng mạng lưới quan hệ xã hội lành mạnh cho cả gia đình.',
+                action: 'Bí quyết duy trì: Tham gia cùng bạn đời trong các buổi gặp mặt bạn bè khi thích hợp.'
+            },
+            {
+                id: 73, type: 'favorable', title: 'Giữ được sự bất ngờ trong tình yêu',
+                context: 'Thỉnh thoảng đặt mua một món quà không nhân dịp gì, hoặc lên kế hoạch chuyến đi bất ngờ.',
+                main: 'Đánh tan sự rập khuôn nhàm chán của đời sống thường nhật.',
+                action: 'Bí quyết duy trì: Tạo các hòm thư bí mật hoặc quà tặng nhỏ ngẫu nhiên.'
+            },
+            {
+                id: 74, type: 'favorable', title: 'Khả năng tự chủ cảm xúc, không giận lây',
+                context: 'Biết tách biệt áp lực bực dọc từ công việc bên ngoài, không mang vẻ mặt hờn dỗi về nhà.',
+                main: 'Bảo vệ bầu không khí bình yên cho tổ ấm gia đình.',
+                action: 'Bí quyết duy trì: Dành 5 phút hít thở sâu trước khi bước qua cánh cửa nhà.'
+            },
+            {
+                id: 75, type: 'favorable', title: 'Sự cân bằng hoàn hảo giữa gia đình Nội và Ngoại',
+                context: 'Đối xử công bằng về quà cáp, thời gian thăm hỏi và tình cảm cho cả hai bên bố mẹ.',
+                main: 'Loại bỏ mọi mâu thuẫn so sánh, khiến cả hai bên họ hàng đều yêu quý cháu con.',
+                action: 'Bí quyết duy trì: Luôn bàn bạc công khai quà biếu Lễ Tết hai bên.'
+            },
+            {
+                id: 76, type: 'favorable', title: 'Thói quen ôm và hôn trước khi đi làm / khi về nhà',
+                context: 'Duy trì cử chỉ thân mật nhỏ này hàng ngày kể cả sau 10-20 năm kết hôn.',
+                main: 'Ghi dấu sự kết nối sinh học và nhắc nhở về sự hiện diện của tình yêu.',
+                action: 'Bí quyết duy trì: Coi đây là quy tắc không thể thiếu mỗi ngày.'
+            },
+            {
+                id: 77, type: 'favorable', title: 'Thấu hiểu và thông cảm cho các khuyết điểm cố hữu',
+                context: 'Chấp nhận những thói quen vụng về nho nhỏ của bạn đời như quên tắt đèn, tính bừa bộn nhẹ.',
+                main: 'Không tốn năng lượng cãi vã vào những chuyện vô hại.',
+                action: 'Bí quyết duy trì: Nhắc nhở nhẹ nhàng hoặc âm thầm hỗ trợ sửa chữa.'
+            },
+            {
+                id: 78, type: 'favorable', title: 'Sự an tâm tuyệt đối về lòng trung thủy',
+                context: 'Thái độ rõ ràng, kiên quyết từ chối mọi sự thả thính hay cám dỗ bên ngoài.',
+                main: 'Mang lại sự bình yên trong tâm trí cho bạn đời, không bị ghen tuông bào mòn.',
+                action: 'Bí quyết duy trì: Giữ khoảng cách an toàn với người khác giới trong công việc.'
+            },
+            {
+                id: 79, type: 'favorable', title: 'Biết lắng nghe lời khuyên khôn ngoan từ bạn đời',
+                context: 'Coi bạn đời là cố vấn tin cậy nhất trước các quyết định đổi việc, đầu tư hay quan hệ.',
+                main: 'Tận dụng được góc nhìn khách quan của người yêu thương mình nhất.',
+                action: 'Bí quyết duy trì: Tham khảo ý kiến bạn đời trước mọi quyết định quan trọng.'
+            },
+            {
+                id: 80, type: 'favorable', title: 'Sự kiên nhẫn đồng hành khi bạn đời học kỹ năng mới',
+                context: 'Vui vẻ động viên khi vợ/chồng tập lái xe, học ngoại ngữ hay học nấu ăn.',
+                main: 'Tạo môi trường an toàn để đối phương tự tin phát triển bản thân.',
+                action: 'Bí quyết duy trì: Đành nhiều lời khen cho những tiến bộ nhỏ nhất.'
+            },
+            {
+                id: 81, type: 'favorable', title: 'Cùng nhau quản lý và vượt qua khủng hoảng tâm lý',
+                context: 'Nhận biết các dấu hiệu trầm cảm, lo âu của bạn đời để kịp thời đồng hành chữa lành.',
+                main: 'Cứu vãn sức khỏe tinh thần, nâng đỡ nhau qua những đoạn đường tối.',
+                action: 'Bí quyết duy trì: Tìm kiếm sự trợ giúp chuyên môn y tế khi cần thiết.'
+            },
+            {
+                id: 82, type: 'favorable', title: 'Sự ăn ý trong biểu cảm ánh mắt (Non-verbal Communication)',
+                context: 'Chỉ cần một ánh mắt nơi đông người là hiểu đối phương đang muốn gì hay cảm thấy ra sao.',
+                main: 'Tạo nên sự thấu hiểu kỳ diệu, gắn kết như một thể thống nhất.',
+                action: 'Bí quyết duy trì: Tăng cường sự chú ý và quan sát tinh tế đến bạn đời.'
+            },
+            {
+                id: 83, type: 'favorable', title: 'Tự hào về sự trưởng thành của con cái cùng nhau',
+                context: 'Cùng nhìn ngắm con lớn khôn và tự hào về thành quả vun đắp của cả hai.',
+                main: 'Củng cố giá trị cốt lõi và sứ mệnh hoàn thành tuyệt vời của hôn nhân.',
+                action: 'Bí quyết duy trì: Lưu giữ những bức ảnh gia đình qua từng giai đoạn.'
+            },
+            {
+                id: 84, type: 'favorable', title: 'Không khí phòng ngủ luôn yên bình và sạch sẽ',
+                context: 'Chăm chút cho không gian nghỉ ngơi thơm tho, ấm áp, không mang công việc vào giường ngủ.',
+                main: 'Giúp hồi phục sức khỏe tối đa và tạo không gian lãng mạn dễ dàng.',
+                action: 'Bí quyết duy trì: Dùng tinh dầu thơm và giữ ga giường luôn sạch đẹp.'
+            },
+            {
+                id: 85, type: 'favorable', title: 'Biết cách tự làm hòa sau khi có va chạm',
+                context: 'Không ngần ngại chủ động nắm tay hay chủ động nấu món bạn đời thích để phát tín hiệu hòa bình.',
+                main: 'Xóa bỏ băng giá nhanh chóng, không để giận dỗi kéo dài.',
+                action: 'Bí quyết duy trì: Luôn để lại một "lối thoát" êm đẹp cho đối phương.'
+            },
+            {
+                id: 86, type: 'favorable', title: 'Sự sẵn sàng học hỏi để làm vợ/chồng tốt hơn',
+                context: 'Không bao giờ tự mãn mình đã hoàn hảo, luôn lắng nghe góp ý để hoàn thiện bản thân.',
+                main: 'Giúp hôn nhân liên tục tươi mới và thích ứng với các giai đoạn cuộc sống.',
+                action: 'Bí quyết duy trì: Thường xuyên hỏi đối phương: "Em/Anh có thể làm gì để anh/em hạnh phúc hơn?".'
+            },
+            {
+                id: 87, type: 'favorable', title: 'Hòa hợp trong việc giữ gìn tín ngưỡng & Tâm linh',
+                context: 'Cùng chung niềm tin tâm linh, hướng về những điều thiện lành và bình an.',
+                main: 'Tạo sự thanh thản trong tâm hồn cho cả hai vợ chồng.',
+                action: 'Bí quyết duy trì: Cùng đi chùa/nhà thờ hoặc thiền định vào những ngày rảnh.'
+            },
+            {
+                id: 88, type: 'favorable', title: 'Có những bí mật vui chỉ hai người biết (Inside Jokes)',
+                context: 'Những tên gọi biệt danh dễ thương hay những câu chuyện đùa ngộ nghĩnh riêng tư.',
+                main: 'Tạo nên sợi dây liên kết độc quyền không ai có thể can thiệp vào.',
+                action: 'Bí quyết duy trì: Thường xuyên nhắc lại những kỷ niệm hài hước đôi lứa.'
+            },
+            {
+                id: 89, type: 'favorable', title: 'Sự chuẩn bị chu đáo cho tuổi già bên nhau',
+                context: 'Lên kế hoạch bảo hiểm, nhà cửa hưu trí và sức khỏe để tận hưởng tuổi già an nhàn.',
+                main: 'Mang lại sự an tâm tuyệt đối về hành trình nắm tay nhau đến đầu bạc răng long.',
+                action: 'Bí quyết duy trì: Tích lũy quỹ hưu trí và giữ gìn sức khỏe từ sớm.'
+            },
+            {
+                id: 90, type: 'favorable', title: 'Trở thành hình mẫu hôn nhân hạnh phúc cho con cháu',
+                context: 'Sống trọn vẹn tình nghĩa, biến gia đình thành bến đỗ bình yên nhất cho các thế hệ.',
+                main: 'Truyền lại di sản tinh thần vô giá cho con cháu nối tiếp hạnh phúc.',
+                action: 'Bí quyết duy trì: Luôn giữ gìn ngọn lửa yêu thương và tôn trọng nhau đến suốt cuộc đời.'
+            }
+        ];
+
+        let currentFilter = 'all';
+        let searchQuery = '';
+
+        // Render Chessboard Cells
+        function renderBoard() {
+            const board = document.getElementById('chessboard');
+            board.innerHTML = '';
+
+            const filteredData = boardData.filter(item => {
+                const matchesType = (currentFilter === 'all') || 
+                                   (currentFilter === 'difficult' && item.type === 'difficult') || 
+                                   (currentFilter === 'favorable' && item.type === 'favorable');
+                
+                const matchesSearch = item.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                                      item.context.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                                      item.main.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                                      item.action.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                                      item.id.toString().includes(searchQuery);
+
+                return matchesType && matchesSearch;
+            });
+
+            if (filteredData.length === 0) {
+                board.innerHTML = `
+                    <div class="col-span-9 py-12 text-center text-slate-400">
+                        <i class="fa-solid fa-heart-crack text-4xl mb-2 text-slate-600"></i>
+                        <p>Không tìm thấy nội dung phù hợp với từ khóa "${searchQuery}"</p>
+                    </div>
+                `;
+                return;
+            }
+
+            boardData.forEach(item => {
+                const isVisible = filteredData.some(f => f.id === item.id);
+                if (!isVisible) return;
+
+                const isDifficult = item.type === 'difficult';
+
+                const cell = document.createElement('button');
+                cell.onclick = () => openModal(item.id);
+                cell.className = `board-cell relative group h-24 md:h-28 p-2 rounded-xl border text-left flex flex-col justify-between overflow-hidden shadow-md cursor-pointer ${
+                    isDifficult 
+                    ? 'bg-gradient-to-b from-rose-950/60 to-slate-900 border-rose-900/60 hover:border-rose-500 hover:shadow-rose-900/30' 
+                    : 'bg-gradient-to-b from-emerald-950/60 to-slate-900 border-emerald-900/60 hover:border-emerald-500 hover:shadow-emerald-900/30'
+                }`;
+
+                cell.innerHTML = `
+                    <div class="flex items-center justify-between w-full">
+                        <span class="font-mono text-xs font-extrabold px-1.5 py-0.5 rounded ${
+                            isDifficult ? 'bg-rose-900/80 text-rose-200' : 'bg-emerald-900/80 text-emerald-200'
+                        }">
+                            ${item.id < 10 ? '0' + item.id : item.id}
+                        </span>
+                        <i class="fa-solid ${isDifficult ? 'fa-heart-crack text-rose-400' : 'fa-handshake text-emerald-400'} text-xs"></i>
+                    </div>
+
+                    <div class="my-auto">
+                        <h4 class="text-xs md:text-xs font-bold leading-tight line-clamp-3 ${
+                            isDifficult ? 'text-rose-100 group-hover:text-white' : 'text-emerald-100 group-hover:text-white'
+                        }">
+                            ${item.title}
+                        </h4>
+                    </div>
+
+                    <div class="flex justify-end w-full">
+                        <span class="text-[10px] font-medium text-slate-400 group-hover:text-amber-300 flex items-center gap-1">
+                            Chi tiết <i class="fa-solid fa-chevron-right text-[8px]"></i>
+                        </span>
+                    </div>
+
+                    <div class="absolute bottom-0 left-0 right-0 h-1 ${isDifficult ? 'bg-rose-600' : 'bg-emerald-600'} opacity-50 group-hover:opacity-100 transition"></div>
+                `;
+
+                board.appendChild(cell);
+            });
+        }
+
+        // Open Modal Function
+        function openModal(id) {
+            const item = boardData.find(d => d.id === id);
+            if (!item) return;
+
+            const isDifficult = item.type === 'difficult';
+
+            document.getElementById('modalCellId').innerText = `#${item.id < 10 ? '0' + item.id : item.id}`;
+            document.getElementById('modalBadge').innerText = item.id;
+            document.getElementById('modalBadge').className = `w-10 h-10 rounded-xl flex items-center justify-center text-lg font-extrabold text-white shadow-lg ${
+                isDifficult ? 'bg-rose-600 shadow-rose-600/50' : 'bg-emerald-600 shadow-emerald-600/50'
+            }`;
+
+            document.getElementById('modalCategory').innerText = isDifficult ? 'BÊN TẢ: KHÓ KHĂN & MÂU THUẪN VỢ CHỒNG' : 'BÊN HỮU: SUÔN SẺ & BÍ QUYẾT GIỮ LỬA';
+            document.getElementById('modalCategory').className = `text-xs uppercase font-bold tracking-wider px-2 py-0.5 rounded border ${
+                isDifficult ? 'bg-rose-950 text-rose-300 border-rose-800' : 'bg-emerald-950 text-emerald-300 border-emerald-800'
+            }`;
+
+            document.getElementById('modalTitle').innerText = item.title;
+            document.getElementById('modalContext').innerText = item.context;
+
+            const mainBox = document.getElementById('modalMainBox');
+            const mainHeading = document.getElementById('modalMainHeading');
+            
+            if (isDifficult) {
+                mainBox.className = 'bg-rose-950/30 border-rose-800/60 rounded-xl p-4';
+                mainHeading.className = 'text-rose-400 text-xs font-bold uppercase tracking-wider mb-1 flex items-center gap-2';
+                mainHeading.innerHTML = '<i class="fa-solid fa-heart-crack text-rose-400"></i> Nguyên Nhân & Hậu Quả Rạn Nứt';
+            } else {
+                mainBox.className = 'bg-emerald-950/30 border-emerald-800/60 rounded-xl p-4';
+                mainHeading.className = 'text-emerald-400 text-xs font-bold uppercase tracking-wider mb-1 flex items-center gap-2';
+                mainHeading.innerHTML = '<i class="fa-solid fa-handshake text-emerald-400"></i> Lợi Thế & Tác Động Tích Cực';
+            }
+            document.getElementById('modalMainContent').innerText = item.main;
+
+            const actionHeading = document.getElementById('modalActionHeading');
+            if (isDifficult) {
+                actionHeading.innerHTML = '<i class="fa-solid fa-key text-indigo-400"></i> Giải Pháp Vượt Qua & Hàn Gắn';
+            } else {
+                actionHeading.innerHTML = '<i class="fa-solid fa-fire text-amber-400"></i> Bí Quyết Giữ Lửa & Duy Trì Bền Vững';
+            }
+            document.getElementById('modalActionContent').innerText = item.action;
+
+            const modal = document.getElementById('detailModal');
+            const container = document.getElementById('modalContainer');
+
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                container.classList.remove('scale-95');
+                container.classList.add('scale-100');
+            }, 10);
+        }
+
+        // Close Modal Function
+        function closeModal() {
+            const modal = document.getElementById('detailModal');
+            const container = document.getElementById('modalContainer');
+
+            modal.classList.add('opacity-0');
+            container.classList.remove('scale-100');
+            container.classList.add('scale-95');
+
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        // Filter Handlers
+        function filterType(type) {
+            currentFilter = type;
+            
+            ['all', 'difficult', 'favorable'].forEach(t => {
+                const btn = document.getElementById(`btn-${t}`);
+                if (t === type) {
+                    btn.className = 'px-3 py-1.5 rounded-md font-medium transition bg-indigo-600 text-white shadow';
+                } else {
+                    btn.className = 'px-3 py-1.5 rounded-md font-medium text-slate-400 hover:text-white transition';
+                }
+            });
+
+            renderBoard();
+        }
+
+        // Search Handler
+        function handleSearch() {
+            searchQuery = document.getElementById('searchInput').value;
+            renderBoard();
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+        });
+
+        document.getElementById('detailModal').addEventListener('click', (e) => {
+            if (e.target.id === 'detailModal') {
+                closeModal();
+            }
+        });
+
+        window.onload = function() {
+            renderBoard();
+        };
+    </script>
+</body>
+</html>
